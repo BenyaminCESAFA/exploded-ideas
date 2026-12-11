@@ -2009,8 +2009,8 @@ document.getElementById("smallToggle").addEventListener("click", function(){
   if(!pill || !pop) return;
   var sp = Math.round(QUOTA.searches_used / QUOTA.searches_limit * 100);
   var up = Math.min(100, Math.round(QUOTA.units_used_approx / QUOTA.units_limit * 100));
-  var unitsShown = QUOTA.units_display != null ? QUOTA.units_display : Math.min(QUOTA.units_used_approx, QUOTA.units_limit);
-  pill.innerHTML = "سهمیه یوتیوب امروز: جستجو <b>" + faNum(QUOTA.searches_used) + " از " + faNum(QUOTA.searches_limit) + "</b> • واحد <b>حدود " + faNum(fmtFull(QUOTA.units_used_approx)) + "</b> ▾";
+  var unitsShown = Math.min(QUOTA.units_display != null ? QUOTA.units_display : QUOTA.units_used_approx, QUOTA.units_limit);
+  pill.innerHTML = "سهمیه یوتیوب امروز: جستجو <b>" + faNum(QUOTA.searches_used) + " از " + faNum(QUOTA.searches_limit) + "</b> • واحد <b>حدود " + faNum(fmtFull(unitsShown)) + "</b> ▾";
   pop.innerHTML = "<h4>سهمیه یوتیوب امروز</h4>"
     + "<div>جستجو: <b>" + faNum(QUOTA.searches_used) + " از " + faNum(QUOTA.searches_limit) + "</b> — باقی‌مانده: " + faNum(QUOTA.searches_limit - QUOTA.searches_used) + "</div>"
     + '<div class="qbar"><i style="width:' + sp + '%"></i></div>'

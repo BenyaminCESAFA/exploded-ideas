@@ -884,6 +884,87 @@
   .chan-card{scroll-margin-top:110px}
   .chan-card.flash{outline:3px solid #a78bfa; outline-offset:2px}
 
+
+  /* ---------- شاخص ورود صفرساب + ماتریس ۲×۲ + موج‌های ۱۴ روزه ---------- */
+  .entry-section{
+    margin:0 0 16px; border:1px solid rgba(53,224,101,.5); border-radius:16px;
+    background:linear-gradient(160deg,rgba(53,224,101,.13),rgba(255,184,0,.05) 60%,transparent),var(--bg2);
+    padding:14px 14px 12px;
+  }
+  .entry-section h3,.waves-section h3{margin:0 0 4px; font-size:17px; font-weight:900}
+  .entry-sub{margin:0 0 12px; font-size:12.5px; line-height:1.95; color:var(--muted)}
+  .entry-sub b{color:#7ee2a0}
+  .entry-top{display:flex; flex-direction:column; gap:8px}
+  .entry-row{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap; width:100%; text-align:right;
+    background:rgba(10,22,40,.55); border:1px solid rgba(120,170,255,.22); border-radius:12px;
+    color:var(--text); font-family:inherit; padding:10px 12px; cursor:pointer; min-height:46px;
+  }
+  .entry-row .e-rank{font-weight:900; color:#ffb800; direction:ltr}
+  .entry-row .e-main{flex:1 1 180px; min-width:0}
+  .entry-row .e-name{font-family:"Roboto","Vazirmatn",sans-serif; direction:ltr; text-align:left; font-weight:900; font-size:15px; display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .entry-row .e-meta{font-size:12.5px; color:var(--muted); margin-top:2px; line-height:1.9}
+  .entry-row .e-scorebox{flex:0 0 92px; text-align:center}
+  .entry-row .e-score{font-family:"Roboto",sans-serif; direction:ltr; font-size:22px; font-weight:900; color:#35e065; line-height:1.1}
+  .entry-row .e-score small{display:block; font-family:"Vazirmatn",sans-serif; direction:rtl; font-size:10.5px; font-weight:700; color:var(--muted)}
+  .e-bar{height:7px; border-radius:999px; background:#173361; overflow:hidden; margin-top:5px}
+  .e-bar i{display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#2ba640,#35e065)}
+  .matrix-title{margin:16px 0 4px; font-size:15.5px; font-weight:900}
+  .matrix-axis{font-size:12px; color:var(--muted); margin:0 0 8px; line-height:1.9}
+  .matrix{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px}
+  .quad{border-radius:13px; padding:11px 12px; border:1px solid var(--line); background:rgba(10,22,40,.5); min-width:0}
+  .quad h4{margin:0 0 3px; font-size:14px; font-weight:900; line-height:1.6}
+  .quad .q-desc{margin:0 0 8px; font-size:11.5px; color:var(--muted); line-height:1.85}
+  .quad .q-count{font-weight:900}
+  .quad.q-go{border-color:rgba(53,224,101,.6); background:rgba(53,224,101,.09)}
+  .quad.q-go h4{color:#35e065}
+  .quad.q-effort{border-color:rgba(255,184,0,.55); background:rgba(255,184,0,.07)}
+  .quad.q-effort h4{color:#ffb800}
+  .quad.q-quick{border-color:rgba(77,163,255,.5); background:rgba(47,123,255,.07)}
+  .quad.q-quick h4{color:#4da3ff}
+  .quad.q-skip{opacity:.82}
+  .quad.q-skip h4{color:#ff8a80}
+  .q-names{display:flex; flex-direction:column; gap:5px}
+  .q-name{
+    border:0; background:rgba(255,255,255,.06); color:var(--text); cursor:pointer; font-family:inherit;
+    border-radius:8px; padding:6px 9px; min-height:34px; text-align:right; font-size:12.5px;
+    display:flex; align-items:center; gap:7px; width:100%;
+  }
+  .q-name .qn{flex:1; min-width:0; font-family:"Roboto","Vazirmatn",sans-serif; direction:ltr; text-align:left; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .q-name .qs{font-family:"Roboto",sans-serif; direction:ltr; font-weight:900; color:#7ee2a0; flex:0 0 auto}
+  .entry-chip{
+    font-size:12px; font-weight:900; padding:4px 11px; border-radius:999px; white-space:nowrap;
+    color:#7ee2a0; border:1px solid rgba(53,224,101,.55); background:rgba(53,224,101,.12);
+  }
+  .waves-section{
+    margin:0 0 16px; border:1px solid rgba(56,189,248,.5); border-radius:16px;
+    background:linear-gradient(160deg,rgba(56,189,248,.13),rgba(47,123,255,.05) 60%,transparent),var(--bg2);
+    padding:14px 14px 12px;
+  }
+  .waves-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr)); gap:9px}
+  .wave-card{
+    background:rgba(10,22,40,.55); border:1px solid rgba(120,170,255,.22); border-radius:12px;
+    padding:10px 12px; min-width:0;
+  }
+  .wave-card.extra{display:none}
+  .waves-section.expanded .wave-card.extra{display:block}
+  .wave-label{font-family:"Roboto","Vazirmatn",sans-serif; direction:ltr; text-align:left; font-size:15px; font-weight:900; margin:0; overflow-wrap:anywhere}
+  .wave-mult{font-size:13px; font-weight:900; color:#38bdf8; margin:4px 0 0}
+  .wave-mult b{font-family:"Roboto",sans-serif; direction:ltr; unicode-bidi:isolate; font-size:17px}
+  .wave-stats{font-size:12px; color:var(--muted); margin:3px 0 0; line-height:1.9}
+  .wave-ex{
+    display:block; width:100%; text-align:right; border:0; border-top:1px dashed var(--line);
+    background:transparent; color:var(--text); font-family:inherit; cursor:pointer;
+    padding:7px 0 0; margin-top:7px; min-height:36px;
+  }
+  .wave-ex .wx-t{display:block; font-family:"Roboto","Vazirmatn",sans-serif; direction:ltr; text-align:left; font-size:12px; line-height:1.45; color:#cfe2ff}
+  .wave-ex .wx-m{display:block; font-size:11.5px; color:var(--muted); margin-top:2px}
+  @media (max-width:560px){
+    .waves-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .entry-row .e-scorebox{flex-basis:76px}
+    .quad{padding:9px 9px}
+  }
+
   /* ---------- رقیب‌های من ---------- */
   .daily-report{
     border:1px solid rgba(53,224,101,.45); border-radius:16px; margin-bottom:16px;
@@ -1316,6 +1397,8 @@
     </div>
     <div class="niche-stats" id="nicheStats"></div>
     <div class="picks-strip" id="picksStrip" hidden></div>
+    <section class="entry-section" id="entrySection" aria-label="شاخص ورود کانال صفرساب و ماتریس ورود"></section>
+    <section class="waves-section" id="wavesSection" aria-label="موج‌های در حال شکل‌گیری ۱۴ روز اخیر"></section>
     <div class="niche-tools">
       <div class="search" role="search">
         <input id="nicheSearch" type="search" placeholder="جستجوی نیچ، کانال یا موضوع…" aria-label="جستجوی نیچ‌ها" />
@@ -1327,6 +1410,7 @@
       <div class="mock-toggle" style="margin:0">
         <button class="chip" type="button" data-nsort="new" aria-pressed="false">جدیدترین</button>
         <button class="chip" type="button" data-nsort="score" aria-pressed="true">بالاترین نمره</button>
+        <button class="chip" type="button" data-nsort="entry" aria-pressed="false">🚀 شاخص ورود</button>
       </div>
     </div>
     <nav class="chips" id="nichePills" aria-label="فیلتر موضوعی نیچ‌ها" style="position:static;background:transparent"></nav>
@@ -3135,6 +3219,13 @@ document.addEventListener("click", function(e){
   else{ window.open(url, "_blank", "noopener"); }
 });
 
+/* ===== شاخص ورود صفرساب + موج‌های ۱۴ روزه — خروجی datacenter/entry_score.py و title_clusters.py (بدون جستجوی API) ===== */
+var ENTRY_SCORES = {"generated_fa": "۲۰ آذر ۱۴۰۵، ساعت ۲۲:۴۰", "niches": [{"niche": "MindGear", "topic_fa": "روان‌شناسی", "style_fa": "انیمیشن سه‌بعدی", "entry_score": 83.3, "win_rate_small": 1.0, "difficulty": 3, "longevity": 1.0, "cadence_per_week": 0.7, "active_competitors": 1, "penalties": [], "channel_id": "UCYB7HLqXglZ84RCDAlPVMhQ", "subs": 9370, "ai": true}, {"niche": "Humanss Explained", "topic_fa": "علمی", "style_fa": "انیمیشن دوبعدی", "entry_score": 83.3, "win_rate_small": 1.0, "difficulty": 3, "longevity": 1.0, "cadence_per_week": 0.7, "active_competitors": 1, "penalties": [], "channel_id": "UCQ3NZqK3nxU5EbjAygRc8LA", "subs": 8090, "ai": false}, {"niche": "GLOBE MAPPER", "topic_fa": "جغرافی", "style_fa": "نقشه متحرک", "entry_score": 75.2, "win_rate_small": 1.0, "difficulty": 2, "longevity": 0.18, "cadence_per_week": 0.7, "active_competitors": 1, "penalties": [], "channel_id": "UCacdujoq1h8aoxhTvIu35Gw", "subs": 4110, "ai": false}, {"niche": "GTAbites", "topic_fa": "بازی", "style_fa": "تحلیل و جزئیات لانگ‌فرم", "entry_score": 75.0, "win_rate_small": 1.0, "difficulty": 2, "longevity": 0.17, "cadence_per_week": 0.2, "active_competitors": 1, "penalties": [], "channel_id": "UCJvUEELQilCGdh-2riqqukQ", "subs": 6330, "ai": true}, {"niche": "Guilherme Withana", "topic_fa": "جغرافی", "style_fa": "نقشه متحرک", "entry_score": 75.0, "win_rate_small": 1.0, "difficulty": 2, "longevity": 0.17, "cadence_per_week": 0.2, "active_competitors": 1, "penalties": [], "channel_id": "UCWv8XjtSpZgvNPBsrjHvMhg", "subs": 6240, "ai": false}, {"niche": "nerlfield", "topic_fa": "علمی", "style_fa": "انیمیشن سه‌بعدی", "entry_score": 73.3, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0.5, "cadence_per_week": 0, "active_competitors": 0, "penalties": [], "channel_id": "UCxbkssR8aPcfOEDyTu7bAQA", "subs": 20500, "ai": false}, {"niche": "Owens Bible", "topic_fa": "جنایی", "style_fa": "مستند/فوتیج", "entry_score": 73.3, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0.5, "cadence_per_week": 0.9, "active_competitors": 1, "penalties": [], "channel_id": "UCyD2hsqSZvBAsrzLGeyupGg", "subs": 31800, "ai": false}, {"niche": "GeoQuirk", "topic_fa": "جغرافی", "style_fa": "نقشه متحرک", "entry_score": 72.9, "win_rate_small": 1.0, "difficulty": 2, "longevity": 0.06, "cadence_per_week": 0.9, "active_competitors": 1, "penalties": [], "channel_id": "UCXDHt3iKx917D-69hVwQrAw", "subs": 9060, "ai": false}, {"niche": "Stumblework Studios", "topic_fa": "آموزش", "style_fa": "شورت", "entry_score": 71.7, "win_rate_small": 1.0, "difficulty": 2, "longevity": 0.0, "cadence_per_week": 1.6, "active_competitors": 1, "penalties": [], "channel_id": "UCDtw3GuUK-vnQMWHdSAi3sg", "subs": 22700, "ai": false}, {"niche": "Unstuck Stick", "topic_fa": "روان‌شناسی", "style_fa": "شورت", "entry_score": 69.5, "win_rate_small": 1.0, "difficulty": 1, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UCBDguRsbobP2_yBwAgqrU9A", "subs": 5320, "ai": false}, {"niche": "JESON6", "topic_fa": "بازی", "style_fa": "داستان سینمایی AI (شورت)", "entry_score": 67.3, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0.2, "cadence_per_week": 1.2, "active_competitors": 1, "penalties": [], "channel_id": "UCgW8GfVtxaOLBLP6WBYCRNg", "subs": 67100, "ai": true}, {"niche": "Ultima Terra", "topic_fa": "جغرافی", "style_fa": "مستند/فوتیج", "entry_score": 65.9, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0.43, "cadence_per_week": 3.0, "active_competitors": 1, "penalties": [], "channel_id": "UCVKFlaYZbprcdxGNobojZnA", "subs": 7800, "ai": false}, {"niche": "The Building Box", "topic_fa": "جغرافی", "style_fa": "شورت", "entry_score": 65.7, "win_rate_small": 1.0, "difficulty": 2, "longevity": 0.0, "cadence_per_week": 3.5, "active_competitors": 1, "penalties": [], "channel_id": "UC_E3SfN9uMxV9UFfnf2B9yg", "subs": 41100, "ai": false}, {"niche": "Cosmic Void", "topic_fa": "علمی", "style_fa": "انیمیشن سه‌بعدی", "entry_score": 65.3, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0.1, "cadence_per_week": 0, "active_competitors": 0, "penalties": [], "channel_id": "UCMKfD-TM9abBRMDk_e1J4-A", "subs": 9630, "ai": false}, {"niche": "Rogue Droid", "topic_fa": "مهندسی", "style_fa": "مکانیزم‌های چاپ سه‌بعدی طراحی‌شده با AI", "entry_score": 64.7, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0.07, "cadence_per_week": 1.2, "active_competitors": 1, "penalties": [], "channel_id": "UCpNZuivAo01XDO7y6Lu1MZA", "subs": 1390, "ai": true}, {"niche": "Talos Shorts", "topic_fa": "مهندسی", "style_fa": "انیمیشن سه‌بعدی", "entry_score": 64.5, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0.06, "cadence_per_week": 0.7, "active_competitors": 1, "penalties": [], "channel_id": "UCPwyilZp90Z03DGc5JfmXRQ", "subs": 9360, "ai": false}, {"niche": "Rome Unscrolled", "topic_fa": "تاریخ", "style_fa": "مستند/فوتیج", "entry_score": 64.4, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0.05, "cadence_per_week": 0.5, "active_competitors": 1, "penalties": [], "channel_id": "UCuyKlvQhPbPKdENL8y1lDrA", "subs": 21400, "ai": false}, {"niche": "Exploded Works", "topic_fa": "مهندسی", "style_fa": "انیمیشن سه‌بعدی", "entry_score": 64.0, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0.33, "cadence_per_week": 2.1, "active_competitors": 1, "penalties": [], "channel_id": "UCbtcMFuRIpCfgLI9rHwRCXw", "subs": 33200, "ai": false}, {"niche": "Cold Case Redemption", "topic_fa": "جنایی", "style_fa": "مستند پرونده‌ی سرد با عکس آرشیوی", "entry_score": 64.0, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0.33, "cadence_per_week": 3.3, "active_competitors": 1, "penalties": [], "channel_id": "UCTIySjLA2XBB47jSZP4rdpQ", "subs": 46200, "ai": false}, {"niche": "Drawn Of Us", "topic_fa": "روان‌شناسی", "style_fa": "وایتبرد", "entry_score": 61.2, "win_rate_small": 1.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UCCZXpvVWvHx5AWBbOdoDXcw", "subs": 14900, "ai": false}, {"niche": "VicePulse", "topic_fa": "بازی", "style_fa": "تحلیل نقشه و مکانیک (شورت)", "entry_score": 61.2, "win_rate_small": 1.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 5.1, "active_competitors": 1, "penalties": [], "channel_id": "UC0x6S18IiuQnyRPDdYSfRjg", "subs": 7210, "ai": false}, {"niche": "Had I Known", "topic_fa": "جغرافی", "style_fa": "نقشه متحرک", "entry_score": 61.2, "win_rate_small": 1.0, "difficulty": 2, "longevity": 0.0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UCS8QYONxVsvrRiFamTeZYqA", "subs": 5840, "ai": false}, {"niche": "The Intimacy Lab", "topic_fa": "روان‌شناسی", "style_fa": "شورت", "entry_score": 61.2, "win_rate_small": 1.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 4.9, "active_competitors": 1, "penalties": [], "channel_id": "UCKBpy4zGKh4nvi5LgtiOrPQ", "subs": 32200, "ai": false}, {"niche": "Sibling Mind", "topic_fa": "روان‌شناسی", "style_fa": "شورت", "entry_score": 61.2, "win_rate_small": 1.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 4.2, "active_competitors": 1, "penalties": [], "channel_id": "UCIeB5unxYRSRvQWJ25asTiQ", "subs": 3820, "ai": false}, {"niche": "Hypothetically", "topic_fa": "روان‌شناسی", "style_fa": "شورت", "entry_score": 61.2, "win_rate_small": 1.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UC5Sc0sX1NjHHv4-F34GNZYw", "subs": 3710, "ai": false}, {"niche": "TerraCut", "topic_fa": "جغرافی", "style_fa": "نقشه متحرک", "entry_score": 61.2, "win_rate_small": 1.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UCShl9FNWC772CHSp3SgolcA", "subs": 572, "ai": false}, {"niche": "One Line Maps", "topic_fa": "جغرافی", "style_fa": "نقشه متحرک", "entry_score": 61.2, "win_rate_small": 1.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UCBws7EnQtTD5wn_SZvO7ftA", "subs": 733, "ai": false}, {"niche": "Mr. Yan — Psychology Explained", "topic_fa": "روان‌شناسی", "style_fa": "انیمیشن دوبعدی", "entry_score": 57.3, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0.0, "cadence_per_week": 4.0, "active_competitors": 1, "penalties": [], "channel_id": "UCoJzAY97F-c74lVRoOlZZcQ", "subs": 37100, "ai": false}, {"niche": "The Why Guy", "topic_fa": "علمی", "style_fa": "انیمیشن سه‌بعدی", "entry_score": 57.3, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 2.1, "active_competitors": 1, "penalties": [], "channel_id": "UCYL2e6zsBAfULa0A1pKWYYA", "subs": 652, "ai": false}, {"niche": "The Universe Disagrees", "topic_fa": "علمی", "style_fa": "انیمیشن سه‌بعدی", "entry_score": 52.8, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UCITrr8LlQyk-laF82MpNfMg", "subs": 13600, "ai": false}, {"niche": "Logibu", "topic_fa": "حیوانات", "style_fa": "رندر سه‌بعدی و میم", "entry_score": 52.8, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0.0, "cadence_per_week": 4.4, "active_competitors": 1, "penalties": [], "channel_id": "UCZxclQWik0mhrRUYFPJ3HEA", "subs": 40900, "ai": false}, {"niche": "StickBait", "topic_fa": "داستان", "style_fa": "انیمیشن دوبعدی", "entry_score": 52.8, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UC1ToRh47YtHWFQuqDhEix-g", "subs": 16800, "ai": false}, {"niche": "SECTION VI", "topic_fa": "بازی", "style_fa": "تئوری و مستند داستانی", "entry_score": 52.8, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.9, "active_competitors": 1, "penalties": [], "channel_id": "UCTVYaQJd4YZUuP3FonfvNcQ", "subs": 9410, "ai": true}, {"niche": "WhatWouldYouDo", "topic_fa": "داستان", "style_fa": "انیمیشن سه‌بعدی", "entry_score": 52.8, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UCKqEnBgqyHACPgp_7XA3eIA", "subs": 23400, "ai": false}, {"niche": "Inside Machines-TK", "topic_fa": "مهندسی", "style_fa": "انیمیشن سه‌بعدی", "entry_score": 52.8, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UCbK3I-X6f7WQrQ0fOfX0qFw", "subs": 15400, "ai": false}, {"niche": "KekLol Films", "topic_fa": "آموزش", "style_fa": "شورت", "entry_score": 52.8, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.9, "active_competitors": 1, "penalties": [], "channel_id": "UCY0VMCLKF6FiYFYGSQmUuNw", "subs": 17400, "ai": false}, {"niche": "Only Jesus Christ", "topic_fa": "مهندسی", "style_fa": "انیمیشن سه‌بعدی", "entry_score": 52.8, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UC12V3VVq05Dbf1YxVUEKL-A", "subs": 9700, "ai": false}, {"niche": "Linefolk Dialogues", "topic_fa": "آموزش", "style_fa": "انیمیشن دوبعدی", "entry_score": 52.8, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UC_j9s4_d1-RMnXS-sOTeu8Q", "subs": 12200, "ai": false}, {"niche": "MammoThia", "topic_fa": "مالی", "style_fa": "انیمیشن دوبعدی", "entry_score": 52.8, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.4, "active_competitors": 1, "penalties": [], "channel_id": "UCR-al7A37vdSbl4pzJyJCOw", "subs": 1790, "ai": false}, {"niche": "So You Built", "topic_fa": "مهندسی", "style_fa": "انیمیشن سه‌بعدی", "entry_score": 52.8, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.4, "active_competitors": 1, "penalties": [], "channel_id": "UCGS69dRPjl0rFZvjhBVtyGg", "subs": 7260, "ai": false}, {"niche": "Pocket Studio", "topic_fa": "داستان", "style_fa": "انیمیشن دوبعدی", "entry_score": 52.8, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UCo9Ec_kZRDETu7t3eSAYwxw", "subs": 3510, "ai": false}, {"niche": "LARPonomics", "topic_fa": "مالی", "style_fa": "مستند/فوتیج", "entry_score": 52.8, "win_rate_small": 1.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UCQgsGeOh0rTJpkpioweEFSQ", "subs": 800, "ai": false}, {"niche": "BE KIND PAK", "topic_fa": "جغرافی", "style_fa": "نقشه متحرک", "entry_score": 37.4, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0.29, "cadence_per_week": 1.4, "active_competitors": 1, "penalties": [], "channel_id": "UCqz0JXd0GSAUnATofwjpZqA", "subs": 56100, "ai": false}, {"niche": "Noctubis", "topic_fa": "جغرافی", "style_fa": "نقشه متحرک", "entry_score": 35.7, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0.2, "cadence_per_week": 0, "active_competitors": 0, "penalties": [], "channel_id": "UCOepAe5TL9Ka6KxdKMTranA", "subs": 22500, "ai": false}, {"niche": "SSharply", "topic_fa": "جغرافی", "style_fa": "شورت", "entry_score": 32.9, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0.06, "cadence_per_week": 0.5, "active_competitors": 1, "penalties": [], "channel_id": "UCvbLrOzsAz51WQ38Nffq6zQ", "subs": 11300, "ai": false}, {"niche": "TRACEFRAME", "topic_fa": "جنایی", "style_fa": "مستند جنایی با عکس آرشیوی", "entry_score": 32.8, "win_rate_small": 0.0, "difficulty": 3, "longevity": 1.0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UCjqdZVyn1MuQHuB1k-ymT-g", "subs": 16100, "ai": false}, {"niche": "Nikhil Panwar", "topic_fa": "جغرافی", "style_fa": "نقشه متحرک", "entry_score": 31.7, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0.0, "cadence_per_week": 1.9, "active_competitors": 1, "penalties": [], "channel_id": "UCbwcZK_BPsOG_RlLj_4fjkw", "subs": 19400, "ai": false}, {"niche": "Map Studio Lab", "topic_fa": "جغرافی", "style_fa": "نقشه متحرک", "entry_score": 31.7, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0.0, "cadence_per_week": 0.5, "active_competitors": 1, "penalties": [], "channel_id": "UCqvQxDXOqy-QO8guedANNFA", "subs": 12400, "ai": false}, {"niche": "GrandGecko", "topic_fa": "بازی", "style_fa": "تحلیل ویژگی‌ها لانگ‌فرم", "entry_score": 31.7, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0.0, "cadence_per_week": 1.2, "active_competitors": 1, "penalties": [], "channel_id": "UCkF597cv6R5Sa570_CxPoTw", "subs": 25200, "ai": true}, {"niche": "Badream", "topic_fa": "مهندسی", "style_fa": "انیمیشن سه‌بعدی", "entry_score": 31.3, "win_rate_small": 0.0, "difficulty": 3, "longevity": 0.4, "cadence_per_week": 0.5, "active_competitors": 1, "penalties": [], "channel_id": "UCheP9dlTQQV664Q96u_m_hg", "subs": 26600, "ai": false}, {"niche": "Demystifying Science", "topic_fa": "مهندسی", "style_fa": "انیمیشن سه‌بعدی", "entry_score": 30.0, "win_rate_small": 0.0, "difficulty": 3, "longevity": 0.33, "cadence_per_week": 1.9, "active_competitors": 1, "penalties": [], "channel_id": "UC829k-GFRbRPrhePnRSq30A", "subs": 88200, "ai": true}, {"niche": "The Blue Horizon", "topic_fa": "داستان", "style_fa": "فیلم کوتاه AI (انیمه و فانتزی)", "entry_score": 29.7, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0.2, "cadence_per_week": 2.3, "active_competitors": 1, "penalties": [], "channel_id": "UCpIWVf6GQzlrQHYVHPryGaA", "subs": 127000, "ai": true}, {"niche": "Disasters Explained", "topic_fa": "علمی", "style_fa": "مستند/فوتیج", "entry_score": 29.0, "win_rate_small": 0.0, "difficulty": 3, "longevity": 0.29, "cadence_per_week": 1.4, "active_competitors": 1, "penalties": [], "channel_id": "UCUq1B_mpEgWiNujdZkY0x5w", "subs": 31100, "ai": false}, {"niche": "TopQuest", "topic_fa": "جغرافی", "style_fa": "نقشه متحرک", "entry_score": 28.2, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0.12, "cadence_per_week": 3.0, "active_competitors": 1, "penalties": [], "channel_id": "UCpQatmSSC7IL-UAD9wjxgTg", "subs": 41600, "ai": false}, {"niche": "Professor Historian", "topic_fa": "داستان", "style_fa": "مستند/فوتیج", "entry_score": 27.3, "win_rate_small": 0.0, "difficulty": 3, "longevity": 0.2, "cadence_per_week": 0, "active_competitors": 0, "penalties": [], "channel_id": "UC35fL9KdO0OSC9CoQk5MLfg", "subs": 57600, "ai": false}, {"niche": "𝐈𝐦𝐎𝐧𝐞𝐌𝐄 🇲🇽", "topic_fa": "جغرافی", "style_fa": "نقشه متحرک", "entry_score": 25.7, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0.0, "cadence_per_week": 2.3, "active_competitors": 1, "penalties": [], "channel_id": "UC9z2s7FDfAMwSqhJIx816BQ", "subs": 11500, "ai": false}, {"niche": "Joofy", "topic_fa": "آموزش", "style_fa": "انیمیشن دوبعدی", "entry_score": 25.6, "win_rate_small": 0.0, "difficulty": 3, "longevity": 0.11, "cadence_per_week": 0.5, "active_competitors": 1, "penalties": [], "channel_id": "UCuLk-hSYgmFrLwwlba_yTOw", "subs": 53300, "ai": false}, {"niche": "History's Mysteries", "topic_fa": "نظامی", "style_fa": "مستند/فوتیج", "entry_score": 24.6, "win_rate_small": 0.0, "difficulty": 3, "longevity": 0.06, "cadence_per_week": 0.9, "active_competitors": 1, "penalties": [], "channel_id": "UC68cmWoRP7SRlghZSUZABZg", "subs": 65400, "ai": false}, {"niche": "Sleepy Mystery Channel", "topic_fa": "جنایی", "style_fa": "مستند/فوتیج", "entry_score": 23.3, "win_rate_small": 0.0, "difficulty": 3, "longevity": 0.0, "cadence_per_week": 0.7, "active_competitors": 1, "penalties": [], "channel_id": "UCTPaH5uxhK1dq5fFaG5ob7Q", "subs": 32100, "ai": false}, {"niche": "chaotic works", "topic_fa": "آموزش", "style_fa": "گیم‌پلی و تریلر بازی", "entry_score": 21.2, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UCJuiHPZ7JqStcEtBbHFwOWw", "subs": 45200, "ai": false}, {"niche": "Reddit Gigglez", "topic_fa": "داستان", "style_fa": "شورت", "entry_score": 21.2, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 5.3, "active_competitors": 1, "penalties": [], "channel_id": "UC9wPKJgYkqFJL0-pwdhK60Q", "subs": 26300, "ai": false}, {"niche": "MossBox", "topic_fa": "جغرافی", "style_fa": "شورت", "entry_score": 21.2, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UCM9sb2EHsPe0-zLLfVC3vgw", "subs": 39700, "ai": false}, {"niche": "globally46", "topic_fa": "جغرافی", "style_fa": "نقشه متحرک", "entry_score": 21.2, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UCNC_QK4LqyzCnxUBn292HMg", "subs": 11200, "ai": false}, {"niche": "Vicci", "topic_fa": "آموزش", "style_fa": "داستان کوتاه متنی روی فوتیج", "entry_score": 21.2, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 4.9, "active_competitors": 1, "penalties": [], "channel_id": "UCHc2Zhw4_RYMuWAHScNFvGA", "subs": 70400, "ai": false}, {"niche": "Zaylen", "topic_fa": "داستان", "style_fa": "داستان اسکرین‌شاتی روی گیم‌پلی", "entry_score": 21.2, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 5.8, "active_competitors": 1, "penalties": [], "channel_id": "UCIkUa31d0m8JqOtNEEek-DA", "subs": 44300, "ai": false}, {"niche": "Inside Decoded", "topic_fa": "مهندسی", "style_fa": "فوتیج و توضیح مکانیکی", "entry_score": 21.2, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UC6BqYkmp-7DaJIVYJNnolRQ", "subs": 13500, "ai": false}, {"niche": "Toni time", "topic_fa": "جغرافی", "style_fa": "شورت", "entry_score": 21.2, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 4.9, "active_competitors": 1, "penalties": [], "channel_id": "UC_tizAcMS7RSnD4Dpp12qaw", "subs": 54500, "ai": false}, {"niche": "8BitTales", "topic_fa": "جغرافی", "style_fa": "نقشه متحرک", "entry_score": 21.2, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 5.1, "active_competitors": 1, "penalties": [], "channel_id": "UCXEpq4_CMnCWJJN5f7O4pYw", "subs": 22200, "ai": false}, {"niche": "How Things Work", "topic_fa": "مهندسی", "style_fa": "شورت", "entry_score": 15.7, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0.0, "cadence_per_week": 2.6, "active_competitors": 1, "penalties": ["wave>3mo:-10"], "channel_id": "UCKkvTzcxADWP9flCTnOAkAA", "subs": 8050, "ai": false}, {"niche": "Chill Guy Factual", "topic_fa": "روان‌شناسی", "style_fa": "مستند/فوتیج", "entry_score": 15.2, "win_rate_small": 0.0, "difficulty": 3, "longevity": 0.09, "cadence_per_week": 0, "active_competitors": 0, "penalties": ["wave>3mo:-10"], "channel_id": "UChEgPkHtK-fumEdGkIkZsqQ", "subs": 3040, "ai": false}, {"niche": "Chronoweft", "topic_fa": "مالی", "style_fa": "انیمیشن دوبعدی", "entry_score": 12.8, "win_rate_small": 0.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UCG8bgHNtZm22QdV80_sbO5Q", "subs": 11100, "ai": false}, {"niche": "Map animation X", "topic_fa": "جغرافی", "style_fa": "نقشه متحرک", "entry_score": 12.8, "win_rate_small": 0.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UC45zIMjzgZkH62EceydDzFw", "subs": 19400, "ai": false}, {"niche": "Thought Xchange", "topic_fa": "روان‌شناسی", "style_fa": "انیمیشن دوبعدی", "entry_score": 12.8, "win_rate_small": 0.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": [], "channel_id": "UCmcDGBz7nrqkGAfYfVWX4UQ", "subs": 38600, "ai": false}, {"niche": "PsyKee", "topic_fa": "روان‌شناسی", "style_fa": "شورت", "entry_score": 11.2, "win_rate_small": 0.0, "difficulty": 2, "longevity": 0, "cadence_per_week": 4.9, "active_competitors": 1, "penalties": ["wave>3mo:-10"], "channel_id": "UCpTfkkDFcyqjUQVQDqAH7ZQ", "subs": 3200, "ai": false}, {"niche": "OutwardAnimates", "topic_fa": "علمی", "style_fa": "انیمیشن سه‌بعدی", "entry_score": 2.8, "win_rate_small": 0.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.7, "active_competitors": 1, "penalties": ["wave>3mo:-10"], "channel_id": "UCfM0RwKxj7egEj3_vV1e7ng", "subs": 80700, "ai": false}, {"niche": "Wild Index", "topic_fa": "حیوانات", "style_fa": "انیمیشن سه‌بعدی", "entry_score": 2.8, "win_rate_small": 0.0, "difficulty": 3, "longevity": 0, "cadence_per_week": 4.9, "active_competitors": 1, "penalties": ["wave>3mo:-10"], "channel_id": "UC4KpvtxDmXg2aU7M-MLqgpw", "subs": 27300, "ai": false}]};
+var WAVES_14D = {"generated_fa": "۲۰ آذر ۱۴۰۵، ساعت ۲۲:۴۰", "waves": [{"label": "3d animation", "unique_channels": 9, "videos": 16, "avg_multiple": 427.5, "total_views": 12659448, "examples": [{"video_id": "OgalRoZxo-4", "title": "How Average Speed Cameras Catch Over Speeding | 3D Animation", "channel": "3D Eye", "views": 1141176}, {"video_id": "u6iVcu-BDBE", "title": "How Fuel Is Actually Made From Crude Oil (3D Animation)", "channel": "Exploded Works", "views": 500495}]}, {"label": "history explained", "unique_channels": 3, "videos": 3, "avg_multiple": 223.8, "total_views": 84973, "examples": [{"video_id": "J8V-S5CkA28", "title": "How money was made #animation #history #explained #shorts", "channel": "GregExplained", "views": 748}, {"video_id": "U_KnTCEKS2w", "title": "Every Symbol the Nazis Took From History, Explained", "channel": "Stielhandgranate", "views": 82792}]}, {"label": "entire history", "unique_channels": 5, "videos": 6, "avg_multiple": 44.8, "total_views": 803682, "examples": [{"video_id": "NR4Vfk6YUpE", "title": "The Entire History Of The Mongol Empire: How Nomads Conquered The World (Full Documentary)", "channel": "History's Mysteries", "views": 1183}, {"video_id": "Tj51TunYiIA", "title": "The 1962 Alcatraz Escape: An Unsolved Mystery | FULL DOCUMENTARY", "channel": "SLICE Full Doc", "views": 14880}]}, {"label": "zombie apocalypse", "unique_channels": 3, "videos": 4, "avg_multiple": 61.2, "total_views": 4211666, "examples": [{"video_id": "Q3jwbXHu-P8", "title": "30 Days in an Advanced RV During a Zombie Apocalypse", "channel": "Your Imaginary Life", "views": 386035}, {"video_id": "YZ1phCGeHqo", "title": "I Simulated a Zombie Apocalypse for 1,000 Days. The Zombies EVOLVED.", "channel": "Sim Terminal", "views": 191696}]}, {"label": "every country", "unique_channels": 3, "videos": 4, "avg_multiple": 24.1, "total_views": 2038835, "examples": [{"video_id": "RwN2G_pQ6Zw", "title": "What If Every Country Started From Zero?", "channel": "60SecondClub", "views": 1081168}, {"video_id": "wRR0MgI_-qY", "title": "The Philippines Has Never Seen Snow... So Every Country Sent Some | Countryballs", "channel": "Signal & Nonsense", "views": 577657}]}, {"label": "solved after", "unique_channels": 4, "videos": 4, "avg_multiple": 17.2, "total_views": 1640967, "examples": [{"video_id": "gNhLxH6Gs_Y", "title": "Brutal Murder Cold Case Finally Solved After 41 Years", "channel": "Real Crime", "views": 242443}, {"video_id": "fOx6xUAYWPQ", "title": "Rare coins helped solve his brutal murder", "channel": "MrBallen", "views": 1215943}]}, {"label": "psychology animation", "unique_channels": 4, "videos": 4, "avg_multiple": 13.6, "total_views": 407024, "examples": [{"video_id": "5hVJCtE3vGY", "title": "Would you notice if someone swapped your choice? #psychology #animation", "channel": "CrashSector", "views": 18514}, {"video_id": "zIJhxDFn9PA", "title": "The Mouse That Fell Into a Deadly Comfort Zone!  #psychology #animation #selfawareness", "channel": "Thought Xchange", "views": 354380}]}, {"label": "unsolved mysteries", "unique_channels": 4, "videos": 4, "avg_multiple": 12.1, "total_views": 326115, "examples": [{"video_id": "5--kls3fcf4", "title": "50 Unsolved Mysteries That Make NO Sense", "channel": "Unexplained Mysteries", "views": 24670}, {"video_id": "ONd42CQxuoI", "title": "Logarithms Finally Make Sense (Explained Visually)", "channel": "Aion", "views": 133487}]}, {"label": "best friend", "unique_channels": 5, "videos": 6, "avg_multiple": 8.3, "total_views": 548595, "examples": [{"video_id": "2Ftlx5mswjg", "title": "My Best Friend Adopted a Dragon 🐉 (it got 10x bigger every day)", "channel": "Chronoweft", "views": 3031}, {"video_id": "GxIJYGZo4tg", "title": "What If You Did 100 Push-Ups Every Day For 365 Days?", "channel": "Chill008", "views": 406193}]}, {"label": "new york", "unique_channels": 4, "videos": 4, "avg_multiple": 7.2, "total_views": 184775, "examples": [{"video_id": "hV2XifUnYiY", "title": "Is New York Sinking? 🗽", "channel": "One Line Maps", "views": 87418}, {"video_id": "vZU2numQt4E", "title": "Our weapons jam. I'm from upstate New York. Both things we find displeasing. #blender #animation", "channel": "chaotic works", "views": 59113}]}, {"label": "gta vs", "unique_channels": 3, "videos": 12, "avg_multiple": 8.9, "total_views": 8149810, "examples": [{"video_id": "jjxjkFRQ5D8", "title": "GTA 5 vs GTA 6: How Many Cities Are Actually On The Map?!", "channel": "VicePulse", "views": 73806}, {"video_id": "DDjm3hSZ1Zs", "title": "GTA 5 vs GTA 6: How Much Of The Map Is Actually ROAD?!", "channel": "VicePulse", "views": 52082}]}, {"label": "gta secret", "unique_channels": 4, "videos": 4, "avg_multiple": 6.2, "total_views": 7148040, "examples": [{"video_id": "Qv9P36bz0rk", "title": "You Can Go To HELL in GTA 6? (Secret Boss Fight)", "channel": "Beans World", "views": 2926653}, {"video_id": "l-dvWbWEegk", "title": "🧛 The Boss Fight Got Derailed", "channel": "Zaylen", "views": 295921}]}, {"label": "vice city", "unique_channels": 3, "videos": 3, "avg_multiple": 5.6, "total_views": 14382667, "examples": [{"video_id": "OsZHHIfqDI0", "title": "GTA 6 vs Vice City: What's Left of Tommy's City?", "channel": "Max Settings", "views": 1253385}, {"video_id": "BdGpTc_VzJw", "title": "GTA 6 Anime Edition 🌴  One Piece × Naruto × Dragon Ball in Vice City | AI Fan Film", "channel": "The Blue Horizon ", "views": 51499}]}, {"label": "horror story", "unique_channels": 3, "videos": 3, "avg_multiple": 5.4, "total_views": 2919957, "examples": [{"video_id": "6iUjuDM_0Rg", "title": "Never Answer When the Forest Calls Your Name | Malaysian Jinn Horror Story ", "channel": "StickBait", "views": 69750}, {"video_id": "QYsDbldnjlQ", "title": "Never answer the phone to your manager when you’re off #comedy #viral #funny #job #work #animation", "channel": "Little matchstick man", "views": 464053}]}]};
+var ENTRY_BY_CID = {};
+(ENTRY_SCORES.niches || []).forEach(function(n){ ENTRY_BY_CID[n.channel_id] = n; });
+function entryOf(cid){ var n = ENTRY_BY_CID[cid]; return n ? n.entry_score : -1; }
+
 /* ---------- نمای نیچ‌های برتر ---------- */
 var nicheState = { q:"", topic:"all", sort:"score" };
 var PICKS_KEY = "explodedNichePicksV1";
@@ -3164,7 +3255,8 @@ function nicheCardHTML(n, rank){
     + '</div>'
     + (n.top_views ? '<p class="niche-top">بهترین ویدیوی ۳ ماه اخیر: <b>' + faNum(fmt(n.top_views)) + ' بازدید</b></p>' : '')
     + '<div class="tagchips-row"><span class="nchip">' + esc(n.topic_fa) + '</span><span class="nchip">' + esc(n.style_fa) + '</span>'
-    + '<span class="gchip ' + grade[1] + '">' + esc(n.quality_fa) + ' • نمره‌ی ' + faNum(n.score) + '</span></div>'
+    + '<span class="gchip ' + grade[1] + '">' + esc(n.quality_fa) + ' • نمره‌ی ' + faNum(n.score) + '</span>'
+    + (entryOf(n.cid) >= 0 ? '<span class="entry-chip" title="شاخص ورود کانال صفرساب (۰ تا ۱۰۰)">🚀 شاخص ورود ' + faNum(String(entryOf(n.cid)).replace(".", "٫")) + '</span>' : '') + '</div>'
     + (n.description_fa ? '<p class="chan-desc">' + esc(n.description_fa) + '</p>' : '')
     + (n.ai_labeled && n.ai_note_fa ? '<p class="ai-note">' + aiChip(n) + ' ' + esc(n.ai_note_fa) + '</p>' : '')
     + '<div class="chan-foot"><span class="chan-added">افزوده‌شده: ' + esc(n.added_date) + '</span>'
@@ -3172,6 +3264,95 @@ function nicheCardHTML(n, rank){
     + '<button class="chan-open" type="button" data-opench="' + n.cid + '">باز کردن کانال ←</button></div>'
     + '</div></article>';
 }
+function entryPenaltyFa(p){
+  if(p.indexOf("wave>3mo") === 0) return "جریمه‌ی اشباع: موج قدیمی‌تر از ۳ ماه (−۱۰)";
+  if(p.indexOf("competitors") === 0) return "جریمه‌ی اشباع: بیش از ۵ رقیب فعال (−۱۵)";
+  return "جریمه‌ی اشباع: " + p;
+}
+function renderEntrySection(){
+  var el = document.getElementById("entrySection");
+  if(!el || typeof ENTRY_SCORES === "undefined") return;
+  var list = (ENTRY_SCORES.niches || []).slice().sort(function(a,b){ return b.entry_score - a.entry_score; });
+  if(!list.length){ el.style.display = "none"; return; }
+  var top5 = list.slice(0, 5).map(function(n, i){
+    var meta = [esc(n.topic_fa) + " • " + esc(n.style_fa),
+      "نرخ برد کانال‌های کوچک: " + faNum(Math.round(n.win_rate_small * 100)) + "٪",
+      "سختی تولید: " + faNum(n.difficulty) + " از ۳",
+      "ماندگاری: " + faNum(Math.round(n.longevity * 100)) + "٪",
+      "ریتم رقبا: " + faNum(String(n.cadence_per_week).replace(".", "٫")) + " در هفته",
+      "رقیب فعال: " + faNum(n.active_competitors)];
+    (n.penalties || []).forEach(function(p){ meta.push(entryPenaltyFa(p)); });
+    return '<button class="entry-row" type="button" data-entry-jump="' + esc(n.niche) + '">'
+      + '<span class="e-rank">#' + (i + 1) + '</span>'
+      + '<span class="e-main"><span class="e-name">' + esc(n.niche) + aiChip(n) + '</span>'
+      + '<span class="e-meta">' + meta.join(" • ") + '</span></span>'
+      + '<span class="e-scorebox"><span class="e-score">' + n.entry_score + '<small>شاخص ورود</small></span>'
+      + '<span class="e-bar"><i style="width:' + Math.max(0, Math.min(100, n.entry_score)) + '%"></i></span></span>'
+      + '</button>';
+  }).join("");
+  function quad(title, desc, cls, items){
+    var names = items.slice(0, 4).map(function(n){
+      return '<button class="q-name" type="button" data-entry-jump="' + esc(n.niche) + '"><span class="qn">' + esc(n.niche) + '</span><span class="qs">' + n.entry_score + '</span></button>';
+    }).join("");
+    return '<div class="quad ' + cls + '"><h4>' + title + ' <span class="q-count">(' + faNum(items.length) + ' نیچ)</span></h4>'
+      + '<p class="q-desc">' + desc + '</p><div class="q-names">' + names + '</div></div>';
+  }
+  var go = list.filter(function(n){ return n.entry_score >= 60 && n.difficulty <= 2; });
+  var effort = list.filter(function(n){ return n.entry_score >= 60 && n.difficulty >= 3; });
+  var quick = list.filter(function(n){ return n.entry_score < 60 && n.difficulty <= 2; });
+  var skip = list.filter(function(n){ return n.entry_score < 60 && n.difficulty >= 3; });
+  el.innerHTML = '<h3>🚀 شروع کانال صفرساب — ۵ نیچ طلایی</h3>'
+    + '<p class="entry-sub">شاخص ورود (۰ تا ۱۰۰) برای هر ' + faNum(list.length) + ' نیچ: نرخ برد کانال‌های زیر ۱۰ هزار ساب یا زیر ۶ ماه (۴۰٪) + آسانی تولید (۲۵٪) + ماندگاری ویدیوهای بالای ۳۰ روز (۲۰٪) + ریتم انتشار قابل‌مدیریت رقبا (۱۵٪)، با جریمه‌ی اشباع تیم (بیش از ۵ رقیب فعال: −۱۵؛ موج قدیمی‌تر از ۳ ماه: −۱۰). داده: <b>' + esc(ENTRY_SCORES.generated_fa) + '</b> — روی هر نیچ بزن تا کارتش پایین بیاید.</p>'
+    + '<div class="entry-top">' + top5 + '</div>'
+    + '<h4 class="matrix-title">🧭 ماتریس ۲×۲ ورود</h4>'
+    + '<p class="matrix-axis">محور افقی: سختی تولید (آسان = ۱ تا ۲، سخت = ۳) • محور عمودی: شاخص ورود (بالا = ۶۰ به بالا)</p>'
+    + '<div class="matrix">'
+    + quad("🟢 شروع فوری", "ورود بالا + تولید آسان — بهترین نقطه برای کانال صفرساب.", "q-go", go)
+    + quad("🟡 ارزش تلاش", "ورود بالا ولی تولید سخت — اگر توان ساختش را داری، بازدهش بالاست.", "q-effort", effort)
+    + quad("🔵 سریع ولی کم‌بازده", "تولید آسان ولی ورود پایین — برای تست سریع خوب است، نه شرط اصلی.", "q-quick", quick)
+    + quad("🔴 فعلاً نه", "ورود پایین + تولید سخت — انرژی‌ات را اینجا نسوزان.", "q-skip", skip)
+    + '</div>';
+}
+function renderWavesSection(){
+  var el = document.getElementById("wavesSection");
+  if(!el || typeof WAVES_14D === "undefined") return;
+  var list = WAVES_14D.waves || [];
+  if(!list.length){ el.style.display = "none"; return; }
+  var cards = list.map(function(w, i){
+    var ex = (w.examples || [])[0];
+    return '<div class="wave-card' + (i >= 8 ? ' extra' : '') + '">'
+      + '<p class="wave-label">' + esc(w.label) + '</p>'
+      + '<p class="wave-mult">میانگین ضریب <b>' + multFmt(w.avg_multiple) + '</b></p>'
+      + '<p class="wave-stats">' + faNum(w.unique_channels) + ' کانال مستقل • ' + faNum(w.videos) + ' ویدیو<br>مجموع ' + faNum(fmt(w.total_views)) + ' بازدید در ۱۴ روز</p>'
+      + (ex ? '<button class="wave-ex" type="button" data-wave-video="' + esc(ex.video_id) + '"><span class="wx-t">' + esc(ex.title) + '</span><span class="wx-m"><span class="ltr">' + esc(ex.channel) + '</span> • ' + faNum(fmt(ex.views)) + ' بازدید ←</span></button>' : '')
+      + '</div>';
+  }).join("");
+  el.innerHTML = '<h3>🌊 موج‌های در حال شکل‌گیری — ۱۴ روز اخیر</h3>'
+    + '<p class="entry-sub">' + faNum(list.length) + ' موج تازه: موضوع‌هایی که در ۱۴ روز اخیر دست‌کم ۳ کانال مستقل رویشان ویدیو داده‌اند و میانگین ضریبشان نسبت به میانه‌ی خودشان بالای ۳ برابر است. داده: <b>' + esc(WAVES_14D.generated_fa) + '</b></p>'
+    + '<div class="waves-grid">' + cards + '</div>'
+    + (list.length > 8 ? '<button class="live-more" type="button" id="wavesMore">نمایش هر ' + faNum(list.length) + ' موج ▾</button>' : '');
+  var btn = document.getElementById("wavesMore");
+  if(btn) btn.addEventListener("click", function(){
+    var expanded = el.classList.toggle("expanded");
+    btn.textContent = expanded ? "بستن موج‌های اضافه ▴" : "نمایش هر " + faNum(list.length) + " موج ▾";
+  });
+}
+document.addEventListener("click", function(e){
+  var t = e.target.closest ? e.target : null;
+  if(!t) return;
+  var wv = t.closest("[data-wave-video]");
+  if(wv){ openVideo(wv.getAttribute("data-wave-video")); return; }
+  var ej = t.closest("[data-entry-jump]");
+  if(ej){
+    nicheState.q = ej.getAttribute("data-entry-jump");
+    nicheState.topic = "all";
+    var si = document.getElementById("nicheSearch");
+    if(si) si.value = nicheState.q;
+    renderNiches();
+    var grid = document.getElementById("nicheGrid");
+    if(grid) grid.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+});
 function renderNiches(){
   if(typeof NICHES === "undefined") return;
   var stats = document.getElementById("nicheStats");
@@ -3229,6 +3410,10 @@ function renderNiches(){
     return true;
   });
   list = list.slice().sort(function(a,b){
+    if(nicheState.sort === "entry"){
+      var ed = entryOf(b.cid) - entryOf(a.cid);
+      if(ed) return ed;
+    }
     if(nicheState.sort === "new"){
       var d = (b.added_ts || "").localeCompare(a.added_ts || "");
       if(d) return d;
@@ -3317,6 +3502,8 @@ function renderPending(){
 
 /* ---------- init ---------- */
 renderBpStrip();
+renderEntrySection();
+renderWavesSection();
 renderChannels();
 renderNiches();
 renderPending();

@@ -117,18 +117,25 @@ function ciOf(x){
   return __CI_MAP[cid]||null;
 }
 function aiState(x){
+  /* R2 tri-state, one rule everywhere: AI true anywhere wins; verified
+     false only from CHANNEL_INDEX (sync-built truth) or a screened
+     object with no channel id (VIDEOS/PACK rows); a payload ai:false
+     with ai:null / no index row is UNKNOWN, never silent non-AI. */
   if(x===true) return true; if(x===false) return false;
   if(!x||typeof x!=="object") return null;
   function flag(v){return v===true||v===1||v==="true";}
   if(flag(x.ai)||flag(x.ai_labeled)||flag(x.is_ai)) return true;
-  var ci=ciOf(x); if(ci&&ci.ai===true) return true;
-  if(x.ai===false||x.is_ai===false) return false;
-  if(ci&&ci.ai===false) return false;
+  var ci=ciOf(x);
+  if(ci){ if(ci.ai===true) return true; return ci.ai===false ? false : null; }
+  if(x.channel_id||x.cid) return null;
+  if(x.ai===false||x.is_ai===false||x.ai_labeled===false) return false;
   return null;
 }
 function multPill(m){
   if(m==null||!(m>0)) return "";
-  var cls=m<5?"mult-blue":(m<15?"mult-purple":"mult-red");
+  /* bucket by the DISPLAYED (rounded) value; <1.5 neutral, >100x cap stays */
+  var disp=m>100?101:(m>=10?Math.round(m):Math.round(m*10)/10);
+  var cls=disp<1.5?"mult-neutral":(disp<5?"mult-blue":(disp<15?"mult-purple":"mult-red"));
   var txt=m>100?">100x":((m>=10?String(Math.round(m)):String(Math.round(m*10)/10).replace(/\.0$/,""))+"x");
   return '<span class="mult-pill '+cls+'" dir="ltr" title="ضریب نسبت به میانه‌ی کانال">'+txt+'</span>';
 }
@@ -138,8 +145,12 @@ function vphPill(v){
   return '<span class="vph-pill" dir="ltr" title="بازدید در ساعت">'+String(n).replace(/\.0(?=[KM]$)/,"")+' VPH</span>';
 }
 function badgeRow(mult,vph,aiObj){
-  var h=multPill(mult)+vphPill(vph)+aiChip(aiObj);
-  return h?'<span class="badge-row">'+h+'</span>':"";
+  /* identical anatomy card-to-card: unknown multiple = neutral outline
+     chip, never an invented number (P0.6) */
+  var mp=(mult==null||!(mult>0))
+    ? '<span class="mult-pill mult-unk" title="ضریب نسبت به میانه هنوز حساب نشده">❔ ضریب</span>'
+    : multPill(mult);
+  return '<span class="badge-row">'+mp+vphPill(vph)+aiChip(aiObj)+'</span>';
 }
 function cleanLabel(s){ return String(s==null?"":s).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,"").replace(/\s+/g," ").trim(); }
 function pubAgeFa(pub,ageHours){
@@ -153,9 +164,16 @@ function pubAgeFa(pub,ageHours){
   if(d<365) return faNum(Math.max(1,Math.round(d/30.44)))+" ماه پیش";
   return faNum(Math.round(d/365*10)/10)+" سال پیش";
 }
+/* R2 single resolver precedence (subs + effective age, every surface):
+   CHANNEL_INDEX (rebuilt each sync, freshest) > payload object > panel
+   card snapshot. Data untouched; UI reads one way everywhere. */
 function subsOf(d){
-  if(d&&d.subs!=null) return d.subs;
-  var ci=ciOf(d); return ci?ci.subs:null;
+  var ci=ciOf(d); if(ci&&ci.subs!=null) return ci.subs;
+  return (d&&d.subs!=null)?d.subs:null;
+}
+function effAgeOf(d){
+  var ci=ciOf(d); if(ci&&ci.effective_age_days!=null) return ci.effective_age_days;
+  return (d&&d.effective_age_days!=null)?d.effective_age_days:null;
 }
 function chanLine(name,subs,extra){
   var bits=['<span class="ltr">'+esc(String(name||"").trim())+'</span>'];
@@ -175,6 +193,27 @@ function aiChip(x){
   if(st===true) return '<span class="ai-chip" dir="ltr" title="محتوای AI باکیفیت — با برچسب AI">AI</span>';
   if(st===false) return "";
   return '<span class="ai-chip ai-unk" title="وضعیت AI هنوز بررسی نشده">❔ نامشخص</span>';
+}
+
+/* R2 P2.3 empty states: line icon + one-line why + one action CTA */
+var ES_ICONS = {
+  filter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.5 7.5V19l-3 1.5v-8z"/><path d="m4 4 16 16"/></svg>',
+  bookmark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>'
+};
+function emptyState(icon, title, why, ctaLabel, ctaAction, extraHTML){
+  return '<div class="empty-state" role="status">'
+    + '<span class="es-ico" aria-hidden="true">' + (ES_ICONS[icon]||ES_ICONS.filter) + '</span>'
+    + '<h3>' + title + '</h3><p>' + why + '</p>'
+    + (extraHTML || "")
+    + (ctaLabel ? '<button class="es-cta" type="button" data-es-action="' + ctaAction + '">' + ctaLabel + '</button>' : '')
+    + '</div>';
+}
+function esSaved(folder){
+  return emptyState('bookmark',
+    folder ? 'پوشه‌ی «' + esc(folder) + '» خالی است' : 'هنوز چیزی ذخیره نکردی',
+    'روی آیکون ذخیره‌ی هر کارت بزن تا ایده‌اش این‌جا بماند.',
+    'دیدن ایده‌های امروز', 'goto-ideas');
 }
 
 /* اسپارک‌لاین سرعت: فقط از اسنپ‌شات‌های واقعی دیتاسنتر؛ سری کم‌نقطه «داده کم» */
@@ -223,7 +262,7 @@ function baseRateHTML(styleFa, topicFa){
   var hit = BASE_RATE.niches.filter(function(n){ return n.niche_key === key; })[0];
   if(!hit || hit.hit_rate == null) return "";
   return '<span class="e-meta"> نرخ پایه‌ی شکست (ممیزی هفتگی): فقط ' + faNum(hit.hits) + ' از '
-    + faNum(hit.sampled_n) + ' کانال تازه‌ی هم‌فرمت به ویدیوی بالای ۵۰هزار رسیدن (Hit Rate '
+    + faNum(hit.sampled_n) + ' کانال تازه‌ی هم‌فرمت به ویدیوی بالای ۵۰هزار رسیدن (نرخ اصابت '
     + faNum(String(Math.round(hit.hit_rate * 100))) + '٪)</span>';
 }
 function watchUrl(id){ return "https://www.youtube.com/watch?v=" + id; }
@@ -261,15 +300,17 @@ function renderHero(list){
     var isShort = v.fmt === "short";
     html += '<button class="hero-card' + (isShort ? ' is-short' : '') + '" type="button" data-open="' + v.id + '" aria-label="تماشا در یوتیوب: ' + esc(v.title) + '">'
       + '<span class="thumbwrap' + (isShort ? ' is-short' : '') + '">'
-      + '<img src="https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg" alt="تامبنیل: ' + esc(v.title) + '" loading="lazy" onload="thumbFix(this)" onerror="thumbErr(this)" />'
+      + '<img src="https://i.ytimg.com/vi/' + v.id + '/' + (isShort ? 'mqdefault' : 'hqdefault') + '.jpg" alt="تامبنیل: ' + esc(v.title) + '" loading="lazy" onload="thumbFix(this)" onerror="thumbErr(this)" />'
       + '<span class="thumb-fallback">' + multFmt(v.mult) + '<small>' + esc(v.channel) + '</small></span>'
       + (dur ? '<span class="dur-badge">' + dur + '</span>' : '')
       + '</span>'
       + '<span class="hbody">'
       + badgeRow(v.mult, viewsPerDay(v) ? viewsPerDay(v)/24 : null, v)
       + '<span class="htitle ltr">' + esc(v.title) + '</span>'
-      + '<span class="hmeta">' + chanLine(v.channel, v.subs, 'رتبه‌ی ' + faNum(i+1)) + '</span>'
-      + '<span class="hmeta">' + viewsLine(v.views, v.pub) + '</span>'
+      + (isShort
+        ? '<span class="smeta"><span class="ltr">' + esc(v.channel) + '</span> • ' + viewsLine(v.views, v.pub) + '</span>'
+        : '<span class="hmeta">' + chanLine(v.channel, v.subs, 'رتبه‌ی ' + faNum(i+1)) + '</span>'
+          + '<span class="hmeta">' + viewsLine(v.views, v.pub) + '</span>')
       + '</span></button>';
   });
   document.getElementById("heroGrid").innerHTML = html;
@@ -306,7 +347,8 @@ function renderChips(){
       if(state.youngActive && !passesYoung(v)) return false;
       return true;
     }).length;
-    html += '<button class="chip' + (n === 0 ? " dim" : "") + '" type="button" data-cat="' + c.key + '" aria-pressed="' + (savedCat === c.key) + '">' + c.label + ' <span class="chip-count">(' + faNum(n) + ')</span></button>';
+    if(n === 0 && savedCat !== c.key) return; /* P2.6: no dead zero-count chips */
+    html += '<button class="chip" type="button" data-cat="' + c.key + '" aria-pressed="' + (savedCat === c.key) + '">' + c.label + ' <span class="chip-count">(' + faNum(n) + ')</span></button>';
   });
   state.cat = savedCat;
   document.getElementById("chips").innerHTML = html;
@@ -314,32 +356,51 @@ function renderChips(){
 
 /* ---------- cards ---------- */
 function cardHTML(v){
-  var age = ageText(v);
   var vpd = viewsPerDay(v);
   var dur = durFmt(v.dur);
   var isShort = v.fmt === "short";
-  return '<article class="card' + (isShort ? ' is-short' : '') + '">'
-    + '<div class="thumbwrap' + (isShort ? ' is-short' : '') + '" data-open="' + v.id + '" role="button" tabindex="0" aria-label="تماشا در یوتیوب: ' + esc(v.title) + '">'
-    + '<img src="https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg" alt="تامبنیل: ' + esc(v.title) + '" loading="lazy" onload="thumbFix(this)" onerror="thumbErr(this)" />'
+  var thumb = '<div class="thumbwrap' + (isShort ? ' is-short' : '') + '" data-open="' + v.id + '" role="button" tabindex="0" aria-label="تماشا در یوتیوب: ' + esc(v.title) + '">'
+    + '<img src="https://i.ytimg.com/vi/' + v.id + '/' + (isShort ? 'mqdefault' : 'hqdefault') + '.jpg" alt="تامبنیل: ' + esc(v.title) + '" loading="lazy" onload="thumbFix(this)" onerror="thumbErr(this)" />'
     + '<span class="thumb-fallback">' + multFmt(v.mult) + '<small>' + esc(v.channel) + '</small></span>'
     + (dur ? '<span class="dur-badge">' + dur + '</span>' : '')
-    + '</div>'
+    + '</div>';
+  var why = '<details class="why"><summary>چرا ترکید؟</summary>'
+    + '<p class="card-extra">' + (v.faceless ? 'بدون چهره • ' : '') + (isShort ? 'شورت' : 'ویدیوی بلند')
+    + (vpd ? ' • ' + fmtFull(vpd) + ' بازدید در روز' : '')
+    + (v.subs && v.vps ? ' • ' + fmtFull(Math.round(v.vps)) + '× بازدید به ازای هر مشترک' : '')
+    + (v.mult ? ' • میانه‌ی کانال ' + faNum(fmt(Math.round(v.views / v.mult))) : '')
+    + (typeof timGainChip === "function" ? ' ' + timGainChip(v) : '') + '</p>'
+    + sparkHTML(v.id)
+    + '<p>' + esc(v.why) + '</p>'
+    + '<p class="remake"><b>زاویه‌ی بازسازی:</b> ' + esc(v.remake) + '</p>'
+    + '</details>';
+  if(isShort){
+    /* P1.2 vidIQ form: badge row (save icon at its end) + title + one
+       meta line; save/why reachable on every Short (bug9) */
+    return '<article class="card is-short">' + thumb
+      + '<div class="card-body">'
+      + '<span class="badge-row">' + (v.mult==null||!(v.mult>0)
+          ? '<span class="mult-pill mult-unk" title="ضریب نسبت به میانه هنوز حساب نشده">❔ ضریب</span>'
+          : multPill(v.mult))
+      + vphPill(vpd ? vpd/24 : null) + aiChip(v)
+      + '<button class="save-btn" type="button" data-save="' + v.id + '" aria-pressed="false" aria-label="ذخیره در ایده‌های من">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>'
+      + '<span class="sr-only">ذخیره در ایده‌های من</span></button></span>'
+      + '<h3 class="card-title ltr" data-open="' + v.id + '">' + esc(v.title) + '</h3>'
+      + '<p class="smeta"><span class="ltr">' + esc(v.channel) + '</span>'
+      + (v.views != null ? ' • ' + faNum(fmt(v.views)) + ' بازدید' : '')
+      + (pubAgeFa(v.pub) ? ' • ' + pubAgeFa(v.pub) : '') + '</p>'
+      + why
+      + '</div></article>';
+  }
+  return '<article class="card">' + thumb
     + '<div class="card-body">'
     + badgeRow(v.mult, vpd ? vpd/24 : null, v)
     + '<h3 class="card-title ltr" data-open="' + v.id + '">' + esc(v.title) + '</h3>'
     + '<p class="channel">' + chanLine(v.channel, v.subs) + '</p>'
     + '<p class="meta">' + viewsLine(v.views, v.pub) + '</p>'
     + '<button class="save-btn" type="button" data-save="' + v.id + '">ذخیره در ایده‌های من</button>'
-    + '<details class="why"><summary>چرا ترکید؟</summary>'
-    + '<p class="card-extra">' + (v.faceless ? 'بدون چهره • ' : '') + (isShort ? 'شورت' : 'ویدیوی بلند')
-    + (vpd ? ' • ' + fmtFull(vpd) + ' بازدید در روز' : '')
-    + (v.subs && v.vps ? ' • ' + fmtFull(Math.round(v.vps)) + '× بازدید به ازای هر مشترک' : '')
-    + (v.mult ? ' • میانه‌ی کانال ' + fmt(Math.round(v.views / v.mult)) : '')
-    + (typeof timGainChip === "function" ? ' ' + timGainChip(v) : '') + '</p>'
-    + sparkHTML(v.id)
-    + '<p>' + esc(v.why) + '</p>'
-    + '<p class="remake"><b>زاویه‌ی بازسازی:</b> ' + esc(v.remake) + '</p>'
-    + '</details>'
+    + why
     + '</div></article>';
 }
 
@@ -437,7 +498,7 @@ function render(){
       msg = "با این فیلترها چیزی پیدا نشد.";
       btns = '<br><button class="clear-btn" type="button" data-fix="clearAll" style="margin-top:12px">حذف همه‌ی فیلترها</button>';
     }
-    es.innerHTML = msg + btns;
+    es.innerHTML = emptyState(q ? 'search' : 'filter', 'چیزی پیدا نشد', msg, null, null, btns);
   }
   var catLabel = state.cat === "all" ? "همه‌ی دسته‌ها" : (CATEGORIES.filter(function(c){return c.key===state.cat;})[0] || {}).label;
   var fmtLabel = state.fmt === "short" ? "شورت‌ها" : "ویدیوهای بلند";
@@ -680,7 +741,11 @@ function renderLive(){
   if(st.last_run || LIVE.generated_at){ var lr = new Date(st.last_run || LIVE.generated_at); if(!isNaN(lr.getTime())){ try{ cycFa = new Intl.DateTimeFormat("fa-IR",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit"}).format(lr); }catch(e){} } }
   var sd = document.getElementById("scanDateFa");
   if(sd && LIVE.generated_at){ try{ sd.textContent = new Intl.DateTimeFormat("fa-IR",{timeZone:"Asia/Tehran",day:"numeric",month:"long",year:"numeric"}).format(new Date(LIVE.generated_at)); }catch(e){} }
-  var statsLine = faNum(st.channels_under_radar || st.channels_tracked || 0) + ' کانال زیر رادار • ' + faNum(fmt(st.videos_tracked || 0)) + ' ویدیو زیر نظر' + (cycFa ? ' • آخرین چرخه ' + cycFa : '');
+  var hotN = ((window.__DATA__ && window.__DATA__.CHANNEL_INDEX) || []).filter(function(r){ return r.all_hits || r.zero_to_one; }).length;
+  var statsLine = faNum(st.channels_under_radar || st.channels_tracked || 0) + ' کانال زیر رادار'
+    + (hotN ? ' • ' + faNum(hotN) + ' کل‌کانال‌ترکیده + ۰ به ۱' : '')
+    + ' • فقط ویدیوهای زیر ۳ ماه'
+    + (cycFa ? ' • آخرین چرخه ' + cycFa : '');
   status.innerHTML = '<span class="dot-live" aria-hidden="true"></span><span>' + esc(statsLine) + '</span>';
   status.title = (LIVE.stats_line_fa || statsLine);
   var liveExcludedOld = 0;
@@ -691,6 +756,7 @@ function renderLive(){
   });
   var fnote = document.getElementById("liveFreshNote");
   if(fnote) fnote.textContent = liveExcludedOld ? ("فقط ویدیوهای زیر ۳ ماه — " + faNum(liveExcludedOld) + " یافته‌ی قدیمی‌تر پنهان شد.") : "فقط ویدیوهای زیر ۳ ماه نمایش داده می‌شوند.";
+  if(liveExcludedOld) status.innerHTML += '<span> • ' + faNum(liveExcludedOld) + ' یافته‌ی قدیمی پنهان</span>';
   var byId = {};
   freshDiscoveries.forEach(function(d){
     var cur = byId[d.video_id];
@@ -704,19 +770,23 @@ function renderLive(){
   window.__LIVE_IDS__ = {}; list.forEach(function(d){ window.__LIVE_IDS__[d.video_id]=1; });
   var html = "";
   list.forEach(function(d, idx){
-    var thumb = d.thumbnail || ("https://i.ytimg.com/vi/" + d.video_id + "/mqdefault.jpg");
     var isShort = d.duration_sec != null && d.duration_sec <= 180;
+    var thumb = d.thumbnail || ("https://i.ytimg.com/vi/" + d.video_id + "/" + (isShort ? "mqdefault" : "hqdefault") + ".jpg");
+    if(!isShort) thumb = thumb.replace("mqdefault", "hqdefault");
     var dur = durFmt(d.duration_sec);
     var found = d.relative_fa || ((d.found_at && !isNaN(new Date(d.found_at).getTime())) ? liveRelative(d.found_at) : '');
-    var eff = d.effective_age_days != null ? 'سن مؤثر ' + faNum(Math.round(d.effective_age_days)) + ' روز' : '';
+    var effD = effAgeOf(d);
+    var eff = effD != null ? 'سن مؤثر ' + faNum(Math.round(effD)) + ' روز' : '';
     html += '<button class="live-card' + (isShort ? ' is-short' : '') + (idx >= 6 ? ' extra' : '') + '" type="button" data-open="' + d.video_id + '" data-score="' + (d.score != null ? d.score : '') + '" aria-label="تماشا در یوتیوب: ' + esc(d.title) + '">'
       + '<span class="lthumb"><img src="' + esc(thumb) + '" alt="تامبنیل: ' + esc(d.title) + '" loading="lazy" onload="thumbFix(this)" onerror="thumbErr(this)" />'
       + (dur ? '<span class="dur-badge">' + dur + '</span>' : '') + '</span>'
       + '<span class="lbody">'
       + badgeRow(d.multiple, d.velocity_vph, d)
       + '<span class="ltitle ltr">' + esc(d.title) + '</span>'
-      + '<span class="lchan">' + chanLine(d.channel, subsOf(d), eff) + '</span>'
-      + '<span class="lmeta">' + viewsLine(d.views_now, d.pub_date, d.age_hours) + (found ? ' • پیدا شد ' + esc(found) : '') + '</span>'
+      + (isShort
+        ? '<span class="smeta"><span class="ltr">' + esc(String(d.channel || "").trim()) + '</span> • ' + viewsLine(d.views_now, d.pub_date, d.age_hours) + '</span>'
+        : '<span class="lchan">' + chanLine(d.channel, subsOf(d), eff) + '</span>'
+          + '<span class="lmeta">' + viewsLine(d.views_now, d.pub_date, d.age_hours) + (found ? ' • پیدا شد ' + esc(found) : '') + '</span>')
       + '</span></button>';
   });
   grid.innerHTML = html || '<p class="empty-note">هنوز یافته‌ی تازه‌ای نیست — چرخه‌ی بعدی تا ' + faNum(LIVE.cycle_minutes || 20) + ' دقیقه‌ی دیگر.</p>';
@@ -736,7 +806,8 @@ function renderLive(){
     btn.addEventListener("click", function(){
       var expanded = sec.classList.toggle("expanded");
       btn.setAttribute("aria-expanded", expanded ? "true" : "false");
-      btn.textContent = expanded ? "بستن — فقط تازه‌ترین‌ها" : "مشاهده همه‌ی تازه‌ها";
+      var total = sec.querySelectorAll(".live-card").length;
+      btn.textContent = expanded ? "بستن — فقط تازه‌ترین‌ها" : ("مشاهده همه‌ی تازه‌ها (" + faNum(total) + ")");
     });
   }
 })();
@@ -749,35 +820,62 @@ function renderRadar(){
   var noteEl = document.getElementById("radarNote");
   if(noteEl && RADAR.note_fa){ noteEl.textContent = RADAR.note_fa; noteEl.title = RADAR.note_fa; }
   var liveIds = window.__LIVE_IDS__ || {};
-  var html = "";
-  (RADAR.velocity_leaders || []).filter(function(d){ return !liveIds[d.video_id]; }).forEach(function(d){
-    var thumb = d.thumbnail || ("https://i.ytimg.com/vi/" + d.video_id + "/mqdefault.jpg");
+  var seen = {};
+  var velocity = (RADAR.velocity_leaders || []).filter(function(d){
+    if(liveIds[d.video_id] || seen[d.video_id]) return false;
+    seen[d.video_id] = 1; return true;
+  });
+  /* P2.7 strong_new_finds surface here too, deduped vs live + radar;
+     pill counts read the DOM, so counts stay honest */
+  var strong = ((typeof LIVE !== "undefined" && LIVE.strong_new_finds) || []).filter(function(d){
+    if(liveIds[d.video_id] || seen[d.video_id]) return false;
+    seen[d.video_id] = 1; return true;
+  });
+  function radarCard(d, isStrong){
     var isShort = d.duration_sec != null && d.duration_sec <= 180;
+    var thumb = d.thumbnail || ("https://i.ytimg.com/vi/" + d.video_id + "/" + (isShort ? "mqdefault" : "hqdefault") + ".jpg");
+    if(!isShort) thumb = thumb.replace("mqdefault", "hqdefault");
     var dur = durFmt(d.duration_sec);
     var med = isShort ? (d.median_short || d.median_views) : (d.median_long || d.median_views);
     var mult = d.multiple != null ? d.multiple : (med ? d.views_now / med : null);
-    html += '<button class="live-card' + (isShort ? ' is-short' : '') + '" type="button" data-open="' + d.video_id + '" aria-label="تماشا در یوتیوب: ' + esc(d.title) + '">'
-      + '<span class="lthumb"><img src="' + esc(thumb) + '" alt="تامبنیل: ' + esc(d.title) + '" loading="lazy" onerror="this.style.visibility=\'hidden\'" />'
+    var effD = effAgeOf(d);
+    return '<button class="live-card' + (isShort ? ' is-short' : '') + '" type="button" data-open="' + d.video_id + '"'
+      + (isStrong ? ' data-strong="1"' : '') + ' aria-label="تماشا در یوتیوب: ' + esc(d.title) + '">'
+      + '<span class="lthumb"><img src="' + esc(thumb) + '" alt="تامبنیل: ' + esc(d.title) + '" loading="lazy" onerror="thumbErr(this)" />'
       + (dur ? '<span class="dur-badge">' + dur + '</span>' : '') + '</span>'
       + '<span class="lbody">'
       + badgeRow(mult, d.velocity_vph, d)
       + '<span class="ltitle ltr">' + esc(d.title) + '</span>'
-      + '<span class="lchan">' + chanLine(d.channel, subsOf(d), d.effective_age_days != null ? 'سن مؤثر ' + faNum(Math.round(d.effective_age_days)) + ' روز' : '') + '</span>'
-      + '<span class="lmeta">' + viewsLine(d.views_now, d.pub_date) + '</span>'
+      + (isShort
+        ? '<span class="smeta"><span class="ltr">' + esc(String(d.channel || "").trim()) + '</span> • ' + viewsLine(d.views_now, d.pub_date, d.age_hours) + '</span>'
+        : '<span class="lchan">' + chanLine(d.channel, subsOf(d), effD != null ? 'سن مؤثر ' + faNum(Math.round(effD)) + ' روز' : '') + '</span>'
+          + '<span class="lmeta">' + viewsLine(d.views_now, d.pub_date, d.age_hours) + '</span>')
       + '</span></button>';
-  });
+  }
+  var html = velocity.map(function(d){ return radarCard(d, false); }).join("")
+    + strong.map(function(d){ return radarCard(d, true); }).join("");
   grid.innerHTML = html || '<p class="empty-note">ویدیوی راداری جدا از تازه‌ها نیست.</p>';
   var alertsEl = document.getElementById("radarAlerts");
   if(alertsEl){
+    /* P1.7 row list: avatar 40 circle (photo injected by spec layer when
+       known, initial otherwise) + name once + one meta line */
     alertsEl.innerHTML = (RADAR.channel_alerts || []).map(function(a){
-      return '<button class="live-card chan-alert" type="button" data-opench="' + esc(a.channel_id) + '" aria-label="باز کردن کانال: ' + esc(a.channel) + '">'
-        + '<span class="lbody">'
-        + '<span class="badge-row">' + aiChip(a) + (a.all_hits ? '<span class="tag-pill">کل‌کانال‌ترکیده</span>' : '') + (a.super_young ? '<span class="tag-pill">فوق‌جوان</span>' : '') + '</span>'
-        + '<span class="ltitle ltr">' + esc(String(a.channel || "").trim()) + '</span>'
-        + '<span class="lchan">' + chanLine(a.channel, a.subs, a.effective_age_days != null ? 'سن مؤثر ' + faNum(Math.round(a.effective_age_days)) + ' روز' : '') + '</span>'
-        + '<span class="lmeta">+' + faNum(fmtFull(Math.round(a.subs_per_day || 0))) + ' ساب/روز • رشد روزانه ' + faNum(String(a.growth_pct_day).replace(".", "٫")) + '٪'
-        + (a.sub_conv_per_1k != null ? ' • جذب ساب ' + faNum(String(a.sub_conv_per_1k).replace(".", "٫")) + ' /هزار بازدید' : '') + '</span>'
-        + '</span></button>';
+      var name = String(a.channel || "").trim();
+      var effD = effAgeOf(a);
+      var meta = [];
+      var subs = subsOf(a);
+      if(subs != null) meta.push(faNum(fmt(subs)) + ' مشترک');
+      if(effD != null) meta.push('سن مؤثر ' + faNum(Math.round(effD)) + ' روز');
+      meta.push('+' + faNum(fmtFull(Math.round(a.subs_per_day || 0))) + ' ساب/روز');
+      if(a.growth_pct_day != null) meta.push('رشد ' + faNum(String(a.growth_pct_day).replace(".", "٫")) + '٪ در روز');
+      return '<button class="live-card chan-alert" type="button" data-opench="' + esc(a.channel_id) + '" aria-label="باز کردن کانال: ' + esc(name) + '">'
+        + '<span class="alert-ava" aria-hidden="true">' + esc(name.charAt(0).toUpperCase()) + '</span>'
+        + '<span class="alert-main"><span class="alert-name ltr">' + esc(name) + '</span>'
+        + '<span class="alert-meta">' + meta.join(' • ') + '</span></span>'
+        + '<span class="badge-row alert-badges">' + aiChip(a)
+        + (a.all_hits ? '<span class="tag-pill">کل‌کانال‌ترکیده</span>' : '')
+        + (a.super_young ? '<span class="tag-pill">فوق‌جوان</span>' : '') + '</span>'
+        + '</button>';
     }).join("");
   }
 }
@@ -885,7 +983,7 @@ function kwVideoHTML(v){
     + '<img src="https://i.ytimg.com/vi/' + v.video_id + '/mqdefault.jpg" alt="تامبنیل: ' + esc(v.title) + '" loading="lazy" data-open="' + v.video_id + '" onerror="this.style.visibility=\'hidden\'" />'
     + '<div class="kv-body">'
     + '<p class="kv-title" data-open="' + v.video_id + '">' + esc(v.title) + '</p>'
-    + '<p class="kv-meta"><span class="ltr">' + esc(v.channel_title) + '</span> ' + aiChip(v) + ' • ' + fmt(v.views) + ' بازدید • ' + (durFmt(v.duration_sec) ? 'مدت: <span class="num" dir="ltr">' + durFmt(v.duration_sec) + '</span> • ' : '') + 'نسبت بازدید به مشترک: <span class="num" dir="ltr">' + v.views_to_subs + '×</span></p>'
+    + '<p class="kv-meta"><span class="ltr">' + esc(v.channel_title) + '</span> ' + aiChip(v) + ' • ' + faNum(fmt(v.views)) + ' بازدید • ' + (durFmt(v.duration_sec) ? 'مدت: <span class="num" dir="ltr">' + durFmt(v.duration_sec) + '</span> • ' : '') + 'نسبت بازدید به مشترک: ' + faNum(v.views_to_subs) + '×</p>'
     + '<button class="save-btn" type="button" data-savekw="' + v.video_id + '" data-kwtitle="' + esc(v.title) + '" data-kwchannel="' + esc(v.channel_title) + '" data-kwviews="' + v.views + '" data-kwsubs="' + v.subs + '" data-kwvps="' + v.views_to_subs + '"> ذخیره</button>'
     + '</div></div>';
 }
@@ -897,10 +995,10 @@ function renderKeywords(){
   var html = "";
   var JUNK_PHRASES = {"step step":1,"way build":1,"explained bananas":1,"build person business":1,"person business ai":1,"hours programming ai":1,"programming ai learned":1,"spent hours programming":1,"money explained seconds":1,"explained seconds":1,"entire game money":1,"game money explained":1,"money minutes":1,"psychology money minutes":1,"way launder":1,"fit teller":1,"fit teller window":1,"way launder money":1,"ka option":1,"agent ka":1,"ho rha":1,"rha hai":1};
   list.forEach(function(k){
-    var rel = k.related_keywords.filter(function(r){ return !JUNK_PHRASES[r.phrase]; }).map(function(r){ return '<span class="relchip">' + esc(r.phrase) + ' <b>×' + r.count + '</b></span>'; }).join("");
+    var rel = k.related_keywords.filter(function(r){ return !JUNK_PHRASES[r.phrase]; }).map(function(r){ return '<span class="relchip">' + esc(r.phrase) + ' <b>×' + faNum(r.count) + '</b></span>'; }).join("");
     var tags = k.face_led_excluded
-      ? k.top_tags.map(function(t){ return '<span class="relchip" title="تگ موضوعی — تگ‌های اسم اشخاص از نمایش چهره‌محور حذف شدند">' + esc(t.tag) + ' <b>×' + t.count + '</b></span>'; }).join("")
-      : k.top_tags.map(function(t){ return '<button class="tagchip" type="button" data-tag="' + esc(t.tag) + '">' + esc(t.tag) + ' <b>×' + t.count + '</b></button>'; }).join("");
+      ? k.top_tags.map(function(t){ return '<span class="relchip" title="تگ موضوعی — تگ‌های اسم اشخاص از نمایش چهره‌محور حذف شدند">' + esc(t.tag) + ' <b>×' + faNum(t.count) + '</b></span>'; }).join("")
+      : k.top_tags.map(function(t){ return '<button class="tagchip" type="button" data-tag="' + esc(t.tag) + '">' + esc(t.tag) + ' <b>×' + faNum(t.count) + '</b></button>'; }).join("");
     var freshKw = k.top3.filter(function(v){ return v.published_at && v.published_at.slice(0,10) >= CH_CUTOFF; });
     var hiddenKw = k.top3.length - freshKw.length;
     var vids = freshKw.length
@@ -910,8 +1008,8 @@ function renderKeywords(){
       + '<div class="kw-top"><h3 class="kw-name">' + esc(k.keyword) + '</h3>'
       + '<span class="score-badge ' + scoreClass(k.opportunity_score) + '">' + faNum(k.opportunity_score) + '<small>نمره‌ی فرصت از ۱۰۰</small></span></div>'
       + '<div class="kw-stats">'
-      + '<span class="stat">میانه‌ی بازدید <b>' + fmt(k.median_views) + '</b></span>'
-      + '<span class="stat">میانه‌ی مشترک رقبا <b>' + fmt(k.median_subs) + '</b></span>'
+      + '<span class="stat">میانه‌ی بازدید <b>' + faNum(fmt(k.median_views)) + '</b></span>'
+      + '<span class="stat">میانه‌ی مشترک رقبا <b>' + faNum(fmt(k.median_subs)) + '</b></span>'
       + '<span class="stat">تازگی (۹۰ روز اخیر) <b>' + faNum(k.recency_pct) + '٪</b></span>'
       + '<span class="stat">سهم انفجارها <b>' + faNum(k.outlier_share_pct) + '٪</b></span>'
       + '<span class="stat">سهم شورت‌ها <b>' + faNum(k.shorts_share_pct) + '٪</b></span>'
@@ -970,7 +1068,7 @@ function renderCompetitors(){
       + '<div class="comp-head">' + (c.avatar_url ? '<img class="mycomp-ava" src="' + esc(c.avatar_url) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" />' : '')
       + '<div><h3 class="comp-name ltr">' + esc(c.channel_title) + '</h3><p class="mycomp-handle">' + esc(c.handle || "") + '</p></div>'
       + '<span class="faceless">بدون چهره</span>' + aiChip(c) + '</div>'
-      + '<p class="chan-sub">' + faNum(fmt(c.subs)) + ' مشترک • ' + faNum(Math.round(c.subs_per_day)) + ' ساب/روز • عمر ' + ageLabel(c.age_days) + ' • میانه ' + fmt(c.median_views_last20) + '</p>'
+      + '<p class="chan-sub">' + faNum(fmt(subsOf(c) != null ? subsOf(c) : c.subs)) + ' مشترک • ' + faNum(Math.round(c.subs_per_day)) + ' ساب/روز • عمر ' + ageLabel(c.age_days) + ' • میانه ' + faNum(fmt(c.median_views_last20)) + '</p>'
       + (best ? '<div class="lrow" data-open="' + best.video_id + '" role="button" tabindex="0"><img src="https://i.ytimg.com/vi/' + best.video_id + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'" /><span class="lt ltr">' + esc(best.title) + '<span class="lv">' + viewsLine(best.views, best.published_at ? best.published_at.slice(0,10) : "") + '</span></span>' + multPill(best.multiple_vs_median) + '</div>' : '')
       + '<details class="why"><summary>تحلیل و ویدیوهای ردیابی‌شده (' + faNum(ranked.length) + ')</summary>'
       + '<div class="comp-stats">'
@@ -1102,14 +1200,14 @@ function renderMyCompetitors(){
       + '<button class="mycomp-open" type="button" data-opench="' + c.channel_id + '">باز کردن</button>'
       + '<button class="mycomp-open comp-remove" type="button" data-remove-seeded="' + c.channel_id + '" title="حذف از رقیب‌های من (فقط روی این دستگاه)">حذف</button>'
       + '</div>'
-      + '<p class="chan-sub">' + faNum(fmt(c.subs)) + ' مشترک • میانه‌ی اخیر ' + fmt(c.median_recent_views)
+      + '<p class="chan-sub">' + faNum(fmt(c.subs)) + ' مشترک • میانه‌ی اخیر ' + faNum(fmt(c.median_recent_views))
       + (c.uploads_per_week ? ' • ' + faNum(c.uploads_per_week) + ' آپلود/هفته' : '')
       + ' • آخرین آپلود ' + myCompAgeLabel(c.last_upload_age_days) + '</p>'
       + bestHTML
       + '<details class="why"><summary>تحلیل روزانه و ویدیوهای اخیر (' + faNum(fresh.length) + ')</summary>'
       + (c.faceless === false && c.faceless_note_fa ? '<p class="spark-note">' + esc(c.faceless_note_fa) + '</p>' : '')
       + '<div class="comp-stats">'
-      + '<span class="stat">بازدید کل: <b>' + fmt(c.total_views) + '</b></span>'
+      + '<span class="stat">بازدید کل: <b>' + faNum(fmt(c.total_views)) + '</b></span>'
       + '<span class="stat"><b>' + faNum(fmtFull(c.video_count)) + '</b> ویدیو</span>'
       + (c.views_per_sub_median != null ? '<span class="stat">بازدید/ساب میانه: <b>' + faNum(c.views_per_sub_median) + '×</b></span>' : '')
       + (c.shorts_share_recent != null ? '<span class="stat">سهم شورت‌ها: <b>' + faNum(Math.round(c.shorts_share_recent * 100)) + '٪</b></span>' : '')
@@ -1144,7 +1242,7 @@ function renderPendingCompetitors(){
   if(!box) return;
   box.innerHTML = pendingCompetitors.map(function(h, i){
     return '<div class="pending-card"><span class="ltr">' + esc(h) + '</span>'
-      + '<p class="pend-note">⏳ در صف تحلیل روزانه — بعد از فرستادن دستور به بات، کارت کاملش در به‌روزرسانی بعدی پنل همین‌جا می‌آید.</p>'
+      + '<p class="pend-note">در صف تحلیل روزانه — بعد از فرستادن دستور به بات، کارت کاملش در به‌روزرسانی بعدی پنل همین‌جا می‌آید.</p>'
       + '<button class="mini-btn danger" type="button" data-pend-remove="' + i + '">حذف از صف</button></div>';
   }).join("");
 }
@@ -1224,7 +1322,7 @@ function renderComments(){
       var toks = ph.trim().split(/\s+/);
       return toks.length >= 2 && toks.every(function(t){ return t.length >= 2 && /^[A-Za-z]+$/.test(t); });
     }).map(function(b){
-      return '<span class="relchip">' + esc(b.phrase) + ' <b>×' + b.count + '</b></span>';
+      return '<span class="relchip">' + esc(b.phrase) + ' <b>×' + faNum(b.count) + '</b></span>';
     }).join("");
     var tops = ct.top5_by_likes.map(function(cm){ cm.text = String(cm.text || "").replace(/&(#39|quot|amp|lt|gt);/g, function(m0, g){ return {"#39":"'", "quot":'"', "amp":"&", "lt":"<", "gt":">"}[g]; }).replace(/<br\s*\/?>/gi, " ");
       var ctext = cm.text.length > 240 ? cm.text.slice(0, 240).replace(/\s+\S*$/, "") + "…" : cm.text;
@@ -1271,8 +1369,10 @@ function syncSaveButtons(){
     var b = btns[i];
     var vid = b.hasAttribute("data-save") ? b.getAttribute("data-save") : b.getAttribute("data-savekw");
     var saved = !!findByVideoId(vid) || (typeof BOT_SAVED !== "undefined" && (BOT_SAVED || []).some(function(x){ return x.video_id === vid; }));
-    if(b.textContent === (saved ? " ذخیره شد" : " ذخیره") || b.textContent === (saved ? " در ایده‌های من ذخیره شد" : " ذخیره در ایده‌های من")) continue;
     b.classList.toggle("saved", saved);
+    b.setAttribute("aria-pressed", saved ? "true" : "false");
+    if(b.querySelector("svg")) continue; /* icon form: class + aria only */
+    if(b.textContent === (saved ? " ذخیره شد" : " ذخیره") || b.textContent === (saved ? " در ایده‌های من ذخیره شد" : " ذخیره در ایده‌های من")) continue;
     if(b.hasAttribute("data-save")) b.textContent = saved ? " در ایده‌های من ذخیره شد" : " ذخیره در ایده‌های من";
     else b.textContent = saved ? " ذخیره شد" : " ذخیره";
   }
@@ -1281,7 +1381,8 @@ function syncSaveButtons(){
     var cb = cbtns[j];
     var csaved = !!findItem("ch:" + cb.getAttribute("data-savech"));
     cb.classList.toggle("saved", csaved);
-    cb.textContent = csaved ? " در ایده‌های من ذخیره شد" : " ذخیره‌ی کانال";
+    cb.setAttribute("aria-pressed", csaved ? "true" : "false");
+    if(!cb.querySelector("svg")) cb.textContent = csaved ? " در ایده‌های من ذخیره شد" : " ذخیره‌ی کانال";
   }
 }
 function toggleIdeaSave(id){
@@ -1337,6 +1438,9 @@ if(window.MutationObserver){
 function renderBotSaved(){
   var box = document.getElementById("botSavedSection");
   if(!box) return;
+  /* P0.5 folder honesty: bot items belong to «همه» only, never leak
+     into a named folder (عمومی (۰) must show its empty state alone) */
+  if(activeFolder !== "all"){ box.innerHTML = ""; return; }
   var bot = (typeof BOT_SAVED !== "undefined" && BOT_SAVED) ? BOT_SAVED : [];
   var items = bot.filter(function(x){ return !findByVideoId(x.video_id); });
   if(!items.length){ box.innerHTML = ""; return; }
@@ -1377,14 +1481,11 @@ function renderSaved(){
   var items = swipe.items.filter(function(x){ return activeFolder === "all" || x.folder === activeFolder; });
   var list = document.getElementById("savedList");
   var se = document.getElementById("savedEmpty");
-  if(!swipe.items.length && (typeof BOT_SAVED !== "undefined" && (BOT_SAVED || []).length)){
+  if(activeFolder === "all" && !swipe.items.length && botN){
     se.style.display = "none";
-  }else if(!swipe.items.length){
-    se.style.display = "block";
-    se.textContent = "هنوز چیزی ذخیره نکرده‌ای — از بخش «کانال‌های ترکیده»، «ایده‌ها» یا «کلمات کلیدی» روی دکمه‌ی « ذخیره» بزن.";
   }else if(!items.length){
     se.style.display = "block";
-    se.textContent = "این پوشه خالی است — از کارت‌ها دکمه‌ی « ذخیره» را بزن یا ایده‌ای را به این پوشه منتقل کن.";
+    se.innerHTML = esSaved(activeF ? activeF.name : null);
   }else se.style.display = "none";
   list.innerHTML = items.map(function(it){
     var opts = swipe.folders.map(function(f){
@@ -1392,7 +1493,7 @@ function renderSaved(){
     }).join("");
     var meta = [];
     if(it.channel) meta.push(esc(it.channel));
-    if(it.views != null) meta.push(fmt(it.views) + " بازدید");
+    if(it.views != null) meta.push(faNum(fmt(it.views)) + " بازدید");
     if(it.mult != null) meta.push(it.mult + "× ضریب انفجار");
     return '<article class="saved-item">'
       + '<img src="https://i.ytimg.com/vi/' + it.id + '/mqdefault.jpg" alt="تامبنیل: ' + esc(it.title) + '" loading="lazy" data-open="' + it.id + '" onerror="this.style.visibility=\'hidden\'" />'
@@ -1709,10 +1810,10 @@ function shotHeaderHTML(vm, rank){
   for(var i = 0; i < 3; i++){
     var v = (vm.videos || [])[i];
     if(v){
+      /* P1.3: thumb + views only; titles live in the sheet */
       vidsHTML += '<div class="yt-vid' + (v.dur && v.dur <= 180 ? ' short' : '') + '" data-open="' + v.id + '" role="button" tabindex="0" title="' + esc(v.title || "") + '">'
-        + '<div class="th"><img src="https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg" alt="تامبنیل: ' + esc(v.title || "") + '" loading="lazy" onload="thumbFix(this)" onerror="thumbErr(this)" />'
+        + '<div class="th"><img src="https://i.ytimg.com/vi/' + v.id + '/' + (v.dur && v.dur > 180 ? 'hqdefault' : 'mqdefault') + '.jpg" alt="تامبنیل: ' + esc(v.title || "") + '" loading="lazy" onload="thumbFix(this)" onerror="thumbErr(this)" />'
         + (v.dur ? '<span class="dur">' + durFmt(v.dur) + '</span>' : '') + '</div>'
-        + '<p class="vt ltr">' + esc(v.title || "") + '</p>'
         + '<p class="vm">' + faNum(fmt(v.views || 0)) + ' بازدید' + (v.ageDays != null ? ' • ' + faNum(Math.round(v.ageDays)) + ' روز پیش' : '') + '</p></div>';
     }
   }
@@ -1721,7 +1822,8 @@ function shotHeaderHTML(vm, rank){
     + (metaBits.length ? '<p class="yt-meta">' + metaBits.join(" • ") + '</p>' : '')
     + '</div>'
     + '<span class="yt-rank" dir="ltr">#' + faNum(rank || 0) + '</span>'
-    + (vm.cid ? '<button class="yt-sub" type="button" data-opench="' + vm.cid + '">باز کردن</button>' : '')
+    + (vm.saveCid ? '<button class="chan-save" type="button" data-savech="' + vm.saveCid + '" aria-pressed="false" aria-label="ذخیره‌ی کانال">'
+        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>' : '')
     + '</div>'
     + (vidsHTML ? '<div class="yt-vids" style="grid-template-columns:repeat(' + Math.max(1, Math.min(3, (vm.videos || []).length)) + ',1fr)">' + vidsHTML + '</div>' : '')
     + '</div>';
@@ -1748,54 +1850,56 @@ function chanCardHTML(c, sustained, rank){
       ageDays: v.pub ? Math.max(0, Math.round((Date.now() - new Date(v.pub + "T00:00:00Z")) / 86400000)) : null,
       dur: v.dur || (typeof DURATIONS !== "undefined" ? DURATIONS[v.id] : null) };
   });
-  var shotVM = { name:c.name, cid:c.cid, avatar:c.avatar, handle:c.handle || null, subs:c.subs, vcount:(c.vcount != null ? c.vcount : null), videos:shotVids };
+  var shotVM = { name:c.name, cid:c.cid, saveCid:c.cid, avatar:c.avatar, handle:c.handle || null, subs:subsOf(c), vcount:(c.vcount != null ? c.vcount : null), videos:shotVids };
   var meta = chanMeta(c);
   var grade = gradeOf(c.score || 0);
   var desc = shortDesc(c);
   var rows = freshRows.map(function(v){
     return '<div class="lrow" data-open="' + v.id + '" role="button" tabindex="0" title="' + esc(v.t) + '">'
-      + '<img src="https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'" />'
+      + '<img src="https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg" alt="تامبنیل: ' + esc(v.t) + '" loading="lazy" onerror="this.style.visibility=\'hidden\'" />'
       + '<span class="lt ltr">' + esc(v.t) + '<span class="lv">' + faNum(fmt(v.v)) + ' بازدید</span></span>'
       + multPill(v.m) + '</div>';
   }).join("");
   var topHTML;
   if(top){
     topHTML = '<div class="topvid">'
-      + '<img src="https://i.ytimg.com/vi/' + top.id + '/mqdefault.jpg" alt="تامبنیل بهترین ویدیو" loading="lazy" data-open="' + top.id + '" onerror="this.style.visibility=\'hidden\'" />'
+      + '<img src="https://i.ytimg.com/vi/' + top.id + '/mqdefault.jpg" alt="تامبنیل: ' + esc(top.t || "") + '" loading="lazy" data-open="' + top.id + '" onerror="this.style.visibility=\'hidden\'" />'
       + '<div><p class="tv-t ltr" data-open="' + top.id + '">' + esc(top.t || "") + '</p>'
       + '<p class="tv-m">بهترین ویدیوی ۳ ماه اخیر • ' + viewsLine(top.v || 0, top.pub) + '</p>' + multPill(top.m) + '</div></div>';
   }else{
     topHTML = '<p class="tv-m">ویدیوی زیر ۳ ماهِ قابل‌اثباتی در داده‌ی این اسکن برای این کانال نیست.</p>';
   }
   var evid = '<div class="evid">'
-    + '<span class="stat">سن مؤثر: <b>' + faNum(c.effective_age_days != null ? Math.round(c.effective_age_days) : c.age) + ' روز</b></span>'
+    + '<span class="stat">سن مؤثر: <b>' + faNum(effAgeOf(c) != null ? Math.round(effAgeOf(c)) : c.age) + ' روز</b></span>'
     + '<span class="stat">ساب در روز: <b>' + faNum(Math.round(c.spd)) + '</b></span>'
     + '<span class="stat">تکرار انفجار: <b>' + faNum(c.rep) + ' از ' + faNum(c.repOf) + '</b></span>'
-    + '<span class="stat">میانه‌ی بازدید: <b>' + fmt(c.median || 0) + '</b></span>'
+    + '<span class="stat">میانه‌ی بازدید: <b>' + faNum(fmt(c.median || 0)) + '</b></span>'
     + '<span class="stat">ویدیوی تازه: <b>' + faNum(freshRows.length) + ' از ' + faNum((c.last10 || []).length) + '</b></span>'
     + (c.bp_score != null ? '<span class="stat">مدرک احتمال: <b>' + faNum(c.bp_hits) + ' از ' + faNum(c.repOf != null ? c.repOf : 10) + '</b> بالای ۵ برابر میانه</span>' : '')
     + '</div>';
   return '<article class="chan-card" id="chan-' + c.cid + '" data-cid="' + c.cid + '">'
     + shotHeaderHTML(shotVM, rank)
     + '<div class="chan-main">'
-    + '<p class="chan-sub">' + (c.effective_age_days != null ? 'سن مؤثر ' + faNum(Math.round(c.effective_age_days)) + ' روز • ' : '') + faNum(Math.round(c.spd)) + ' ساب در روز</p>'
-    + '<div class="tagchips-row"><span class="nchip">' + esc(meta[0]) + '</span><span class="nchip">' + esc(meta[1]) + '</span>'
+    + '<p class="chan-sub">' + (effAgeOf(c) != null ? 'سن مؤثر ' + faNum(Math.round(effAgeOf(c))) + ' روز • ' : '') + faNum(Math.round(c.spd)) + ' ساب در روز'
+    + (sustained ? ' • ترکیده و تثبیت‌شده' : '') + '</p>'
+    /* P1.3 visible chips <= 3: grade + faceless + AI; labels in details */
+    + '<div class="tagchips-row">'
     + '<span class="gchip ' + grade[1] + '" title="امتیاز کانال">' + grade[0] + ' • ' + faNum(c.score) + '</span>'
     + facelessBadge(c) + aiChip(c)
-    + (sustained ? '<span class="fbadge hi">ترکیده و تثبیت‌شده</span>' : '')
     + '</div>'
     + bpBoxHTML(c)
-    + '<details class="why"><summary>مدرک انفجار و ویدیوهای ۳ ماه اخیر</summary>' + timChanHTML(c.cid)
+    + '<details class="why"><summary>مدرک انفجار و ویدیوهای ۳ ماه اخیر</summary>'
+    + '<div class="tagchips-row"><span class="nchip">' + esc(meta[0]) + '</span><span class="nchip">' + esc(meta[1]) + '</span></div>'
+    + timChanHTML(c.cid)
     + evid + topHTML
     + (freshRows.length ? '<div class="mini10">' + rows + '</div>' : '')
     + (c.verdict_note_fa ? '<p class="verdict-note">' + esc(c.verdict_note_fa) + '</p>' : '')
     + (c.faceless_note_fa ? '<p class="verdict-note">' + esc(c.faceless_note_fa) + '</p>' : '')
-    + (c.ai_labeled && c.ai_note_fa ? '<p class="ai-note">' + aiChip(c) + ' ' + esc(c.ai_note_fa) + '</p>' : '')
+    + (c.ai_labeled && c.ai_note_fa ? '<p class="ai-note">' + esc(c.ai_note_fa) + '</p>' : '')
     + (c.why ? '<p><b>چرا ترکیده؟</b> ' + esc(c.why) + '</p>' : '')
     + (c.remake ? '<p class="remake"><b>زاویه‌ی بازسازی:</b> ' + esc(c.remake) + '</p>' : '')
     + '</details>'
-    + '<div class="chan-foot">'
-    + '<button class="save-btn" type="button" data-savech="' + c.cid + '">ذخیره‌ی کانال</button>'
+    + '<div class="chan-foot"><span class="sheet-hint">برای جزئیات روی کارت بزن</span>'
     + '<button class="chan-open" type="button" data-opench="' + c.cid + '">باز کردن کانال</button></div>'
     + '</div></article>';
 }
@@ -2011,30 +2115,33 @@ function medianOf(arr){
   return s.length % 2 ? s[mid] : Math.round((s[mid - 1] + s[mid]) / 2);
 }
 function nicheCardHTML(n, rank){
-  var vm = { name:n.name, cid:n.cid, avatar:n.avatar_url, handle:n.handle, subs:n.subs, vcount:n.video_count,
+  var vm = { name:n.name, cid:n.cid, avatar:n.avatar_url, handle:n.handle, subs:subsOf(n), vcount:n.video_count,
     videos:(n.top3_videos || []).filter(function(v){ var ad = v.age_days != null ? v.age_days : (PUBMAP[v.id] ? daysSince(PUBMAP[v.id]) : null); return ad != null && ad <= 90; }).map(function(v){ return { id:v.id, title:v.title, views:v.views, ageDays:(v.age_days != null ? v.age_days : daysSince(PUBMAP[v.id])), dur:(v.duration_sec || (typeof DURATIONS !== "undefined" ? DURATIONS[v.id] : null)) }; }) };
   var picked = nichePicks.indexOf(n.cid) !== -1;
   var grade = gradeOf(n.score || 0);
   return '<article class="chan-card niche-card" data-cid="' + n.cid + '">'
     + shotHeaderHTML(vm, rank)
     + '<div class="chan-main">'
-    + '<div class="tagchips-row"><span class="nchip">' + esc(n.topic_fa) + '</span><span class="nchip">' + esc(n.style_fa) + '</span>'
+    + '<p class="chan-sub">' + esc(n.topic_fa) + ' • ' + esc(n.style_fa) + '</p>'
+    /* visible chips <= 3: grade + repeatability verdict + AI */
+    + '<div class="tagchips-row">'
     + '<span class="gchip ' + grade[1] + '" title="امتیاز نیچ">' + esc(n.quality_fa) + ' • ' + faNum(n.score) + '</span>'
-    + aiChip(n)
     + (n.single_hit ? '<span class="fbadge face">تک‌ضربه</span>' : (n.rep_label_fa ? '<span class="fbadge ok">' + esc(cleanLabel(n.rep_label_fa)) + '</span>' : ''))
-    + (n.bp_score != null ? '<span class="entry-chip">احتمال انفجار ' + faNum(n.bp_score) + '٪</span>' : '')
-    + (entryOf(n.cid) >= 0 ? '<span class="entry-chip">شاخص ورود ' + faNum(String(entryOf(n.cid)).replace(".", "٫")) + '</span>' : '')
+    + aiChip(n)
     + '</div>'
     + (n.top_views ? '<p class="niche-top">بهترین ویدیوی ۳ ماه اخیر: <b>' + faNum(fmt(n.top_views)) + ' بازدید</b></p>' : '')
-    + '<details class="why"><summary>جزئیات نیچ</summary><div class="tagchips-row">' + timChipsHTML(n.cid) + '</div>'
+    + '<details class="why"><summary>جزئیات نیچ</summary><div class="tagchips-row">'
+    + (n.bp_score != null ? '<span class="entry-chip">احتمال انفجار ' + faNum(n.bp_score) + '٪</span>' : '')
+    + (entryOf(n.cid) >= 0 ? '<span class="entry-chip">شاخص ورود ' + faNum(String(entryOf(n.cid)).replace(".", "٫")) + '</span>' : '')
+    + timChipsHTML(n.cid) + '</div>'
     + (n.description_fa ? '<p>' + faText(n.description_fa) + '</p>' : '')
     + (n.channels_rejected_reason ? '<p class="verdict-note">در رتبه‌بندی کانال‌ها رد شده: ' + esc(n.channels_rejected_reason) + '</p>' : '')
     + (n.gta_gate_fa ? '<p class="verdict-note">' + esc(n.gta_gate_fa) + '</p>' : '')
     + (n.repurposed_note_fa ? '<p class="verdict-note">' + esc(n.repurposed_note_fa) + '</p>' : '')
-    + (n.ai_labeled && n.ai_note_fa ? '<p class="ai-note">' + aiChip(n) + ' ' + esc(n.ai_note_fa) + '</p>' : '')
+    + (n.ai_labeled && n.ai_note_fa ? '<p class="ai-note">' + esc(n.ai_note_fa) + '</p>' : '')
     + (n.added_date ? '<p class="chan-added">افزوده‌شده: ' + esc(n.added_date) + '</p>' : '')
     + '</details>'
-    + '<div class="chan-foot">'
+    + '<div class="chan-foot"><span class="sheet-hint">برای جزئیات روی کارت بزن</span>'
     + '<button class="pick-btn' + (picked ? ' picked' : '') + '" type="button" data-pick="' + n.cid + '">' + (picked ? 'در انتخاب‌های من' : 'انتخاب برتر') + '</button>'
     + '<button class="chan-open" type="button" data-opench="' + n.cid + '">باز کردن کانال</button></div>'
     + '</div></article>';
@@ -2079,13 +2186,13 @@ function renderEntrySection(){
     if(n.below_tim_threshold) _flags.push("زیر آستانه‌ی تیم — فقط هشدار");
     (n.penalties || []).forEach(function(p){ _flags.push(entryPenaltyFa(p)); });
     return '<button class="entry-row" type="button" data-entry-jump="' + esc(n.niche) + '">'
-      + '<span class="e-head"><span class="e-rank">#' + (i + 1) + '</span>'
+      + '<span class="e-head"><span class="e-rank">#' + faNum(i + 1) + '</span>'
       + '<span class="e-name">' + esc(n.style_fa) + ' × ' + esc(n.topic_fa) + aiChip(n) + '</span>'
       + '<span class="e-tier">۵ طلایی</span></span>'
-      + '<span class="e-score-line"><span class="e-score">' + n.entry_score + '<small>شاخص ورود</small></span>'
+      + '<span class="e-score-line"><span class="e-score">' + faNum(n.entry_score) + '<small>شاخص ورود</small></span>'
       + '<span class="e-bar"><i style="width:' + Math.max(0, Math.min(100, n.entry_score)) + '%"></i></span></span>'
       + '<span class="e-metrics">'
-      + '<span class="e-metric"><b>' + (_hr && _hr.hit_rate != null ? faNum(Math.round(_hr.hit_rate * 100)) + '٪' : '—') + '</b><span>Hit Rate' + (_hr ? ' (' + faNum(_hr.hits) + '/' + faNum(_hr.sampled_n) + ')' : '') + '</span></span>'
+      + '<span class="e-metric"><b>' + (_hr && _hr.hit_rate != null ? faNum(Math.round(_hr.hit_rate * 100)) + '٪' : '—') + '</b><span>نرخ اصابت' + (_hr ? ' (' + faNum(_hr.hits) + '/' + faNum(_hr.sampled_n) + ')' : '') + '</span></span>'
       + '<span class="e-metric"><b>' + faNum(n._golden ? n._golden.success_n : (n.group_success_n != null ? n.group_success_n : '—')) + '</b><span>کانال مستقل موفق</span></span>'
       + '<span class="e-metric"><b>' + (n.tam_per_competitor != null ? faNum(fmt(n.tam_per_competitor)) : '—') + '</b><span>بازار هر رقیب (۹۰ روز)</span></span>'
       + '</span>'
@@ -2116,10 +2223,10 @@ function renderEntrySection(){
                 + '<span class="e-head"><span class="e-rank"></span>'
                 + '<span class="e-name">' + esc(g.style_fa) + ' × ' + esc(g.topic_fa) + '</span>'
                 + '<span class="e-tier early">سیگنال اولیه</span></span>'
-                + '<span class="e-score-line"><span class="e-score">' + g.entry_score + '<small>شاخص ورود نمونه</small></span>'
+                + '<span class="e-score-line"><span class="e-score">' + faNum(g.entry_score) + '<small>شاخص ورود نمونه</small></span>'
                 + '<span class="e-bar"><i style="width:' + Math.max(0, Math.min(100, g.entry_score)) + '%"></i></span></span>'
                 + '<span class="e-metrics">'
-                + '<span class="e-metric"><b>' + (_hr2 && _hr2.hit_rate != null ? faNum(Math.round(_hr2.hit_rate * 100)) + '٪' : '—') + '</b><span>Hit Rate' + (_hr2 ? ' (' + faNum(_hr2.hits) + '/' + faNum(_hr2.sampled_n) + ')' : '') + '</span></span>'
+                + '<span class="e-metric"><b>' + (_hr2 && _hr2.hit_rate != null ? faNum(Math.round(_hr2.hit_rate * 100)) + '٪' : '—') + '</b><span>نرخ اصابت' + (_hr2 ? ' (' + faNum(_hr2.hits) + '/' + faNum(_hr2.sampled_n) + ')' : '') + '</span></span>'
                 + '<span class="e-metric"><b>' + faNum(g.success_n) + '</b><span>کانال مستقل موفق</span></span>'
                 + '<span class="e-metric"><b>' + faNum(g.young_success_n) + '</b><span>زیر ۹ ماه</span></span>'
                 + '</span></button>';
@@ -2174,6 +2281,7 @@ document.addEventListener("click", function(e){
       var card = document.querySelector("#nicheGrid .niche-card");
       var grid = document.getElementById("nicheGrid");
       (card || grid) && (card || grid).scrollIntoView({ behavior:"smooth", block:"start" });
+      if(card){ card.classList.add("flash"); setTimeout(function(){ card.classList.remove("flash"); }, 2200); }
     }, 60); });
   }
 });
@@ -2293,18 +2401,18 @@ function renderNiches(){
 })();
 
 function pendingCardHTML(n, rank){
-  var vm = { name:n.name, cid:n.cid, avatar:n.avatar_url, handle:n.handle, subs:n.subs, vcount:n.video_count,
+  var vm = { name:n.name, cid:n.cid, avatar:n.avatar_url, handle:n.handle, subs:subsOf(n), vcount:n.video_count,
     videos:(n.top3_videos || []).filter(function(v){ return v.age_days != null && v.age_days <= 90; }).map(function(v){ return { id:v.id, title:v.title, views:v.views, ageDays:v.age_days, dur:v.duration_sec }; }) };
   return '<article class="chan-card niche-card" data-cid="' + n.cid + '">'
     + shotHeaderHTML(vm, rank)
     + '<div class="chan-main">'
-    + '<div class="tagchips-row"><span class="nchip">' + esc(n.topic_fa) + '</span><span class="nchip">' + esc(n.style_fa) + '</span>'
-    + '<span class="prov-chip">امتیاز موقت ' + faNum(n.score) + '</span>' + aiChip(n) + '</div>'
-    + (n.description_fa ? '<p class="chan-desc">' + esc(n.description_fa.length > 80 ? n.description_fa.slice(0,80) + '…' : n.description_fa) + '</p>' : '')
+    + '<p class="chan-sub">' + esc(n.topic_fa) + ' • ' + esc(n.style_fa) + '</p>'
+    + '<div class="tagchips-row"><span class="prov-chip">امتیاز موقت ' + faNum(n.score) + '</span>' + aiChip(n) + '</div>'
+    + (n.description_fa ? '<p class="chan-desc">' + esc(n.description_fa) + '</p>' : '')
     + '<details class="why"><summary>جزئیات بررسی</summary>'
     + (n.pending_reason_fa ? '<p class="pend-note">' + esc(n.pending_reason_fa) + '</p>' : '')
     + (n.faceless_note_fa ? '<p class="verdict-note">' + esc(n.faceless_note_fa) + '</p>' : '')
-    + (n.ai_labeled && n.ai_note_fa ? '<p class="ai-note">' + aiChip(n) + ' ' + esc(n.ai_note_fa) + '</p>' : '')
+    + (n.ai_labeled && n.ai_note_fa ? '<p class="ai-note">' + esc(n.ai_note_fa) + '</p>' : '')
     + (n.added_date ? '<p class="chan-added">افزوده‌شده: ' + esc(n.added_date) + '</p>' : '')
     + '</details>'
     + '<div class="chan-foot"><button class="chan-open" type="button" data-opench="' + n.cid + '">باز کردن کانال</button></div>'
@@ -2407,15 +2515,7 @@ syncSaveButtons();
   menuBtn.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
   if(topIn) topIn.appendChild(menuBtn);
 
-  /* --- KPI: one muted line, channels view only --- */
-  var hot = (D.CHANNEL_INDEX||[]).filter(function(r){return r.all_hits||r.zero_to_one;}).length;
-  var kpi = document.createElement("div"); kpi.className="kpi-strip";
-  kpi.innerHTML =
-    '<div class="kpi"><b>'+fa(stats.videos_tracked||0)+'</b><span>ویدیو زیر نظر</span></div>'+
-    '<div class="kpi"><b>'+fa(stats.channels_under_radar||stats.channels_tracked||0)+'</b><span>کانال زیر رادار</span></div>'+
-    '<div class="kpi hot"><b>'+fa(hot)+'</b><span>کل‌کانال‌ترکیده + ۰ به ۱</span></div>';
-  var chanView = document.getElementById("view-channels");
-  if(chanView) chanView.insertBefore(kpi, chanView.firstChild);
+  /* R2 P1.6: KPI merged into the one muted status line (renderLive) */
 
   /* --- filter pills: counts = visible cards --- */
   var FILTERS = [
@@ -2423,7 +2523,10 @@ syncSaveButtons();
     ["young","فوق‌جوان"],["nonai","غیر-AI"],["long","لانگ"],["short","شورت"]];
   var pills = document.createElement("div"); pills.className="fpills"; pills.id="specFilters";
   var liveGrid = document.getElementById("liveGrid");
-  if(liveGrid && liveGrid.parentNode) liveGrid.parentNode.insertBefore(pills, liveGrid);
+  /* P1.6 fpills directly under the section title */
+  var liveHead = document.querySelector("#liveSection .live-head");
+  if(liveHead && liveHead.parentNode) liveHead.parentNode.insertBefore(pills, liveHead.nextSibling);
+  else if(liveGrid && liveGrid.parentNode) liveGrid.parentNode.insertBefore(pills, liveGrid);
   var allHitsGrid = document.createElement("div");
   allHitsGrid.className="allhits-grid"; allHitsGrid.id="allHitsGrid"; allHitsGrid.hidden=true;
   if(liveGrid && liveGrid.parentNode) liveGrid.parentNode.insertBefore(allHitsGrid, liveGrid.nextSibling);
@@ -2438,7 +2541,9 @@ syncSaveButtons();
     if(ci) Object.keys(ci).forEach(function(k){ m[k]=ci[k]; });
     if(base) Object.keys(base).forEach(function(k){ if(base[k]!=null) m[k]=base[k]; });
     if(m.duration_sec==null && vid && D.DURATIONS && D.DURATIONS[vid]!=null) m.duration_sec=D.DURATIONS[vid];
-    if(m.ai==null && ci) m.ai=ci.ai;
+    /* ai tri-state: index decides; payload false without index = unknown */
+    if(ci) m.ai=(base&&base.ai===true)?true:ci.ai;
+    else if(base&&base.channel_id&&base.ai!==true) m.ai=null;
     return (base||ci) ? m : null;
   }
   function isVideoCard(card){ return !!card.getAttribute("data-open"); }
@@ -2455,13 +2560,20 @@ syncSaveButtons();
   function allCards(){
     return Array.prototype.slice.call(document.querySelectorAll("#liveGrid .live-card, #radarGrid .live-card, #radarAlerts .live-card"));
   }
+  var currentFilter = "all";
   function visibleCount(f){
     if(f==="all_hits") return (D.CHANNEL_INDEX||[]).filter(function(r){return r.all_hits;}).length;
-    if(f==="all") return document.querySelectorAll("#liveGrid .live-card:not(.extra)").length
-      + document.querySelectorAll("#radarGrid .live-card, #radarAlerts .live-card").length;
+    if(f==="all"){
+      /* P0.2 count=visible in every state, incl. after expand */
+      var sec=document.getElementById("liveSection");
+      var expanded=sec&&sec.classList.contains("expanded");
+      return document.querySelectorAll(expanded?"#liveGrid .live-card":"#liveGrid .live-card:not(.extra)").length
+        + document.querySelectorAll("#radarGrid .live-card, #radarAlerts .live-card").length;
+    }
     return allCards().filter(function(c){ return pass(cardMeta(c),f,c); }).length;
   }
   function renderPills(active){
+    currentFilter = active;
     pills.innerHTML = FILTERS.map(function(f){
       return '<button type="button" class="fpill'+(f[0]===active?" on":"")+'" data-f="'+f[0]+'">'+f[1]+' ('+fa(visibleCount(f[0]))+')</button>';
     }).join("");
@@ -2469,7 +2581,7 @@ syncSaveButtons();
   function allHitsCard(r){
     var info = chanInfo[r.channel_id] || {};
     var name = String(r.channel||info.name||"").trim();
-    var subs = info.subs!=null ? info.subs : r.subs;
+    var subs = r.subs!=null ? r.subs : info.subs;
     var med = Math.max(r.median_long||0, r.median_short||0, r.median_views||0) || null;
     var ava = info.avatar ? '<img src="'+esc(info.avatar)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'" />'
       : '<span class="yt-ava-fb">'+esc(name.charAt(0).toUpperCase())+'</span>';
@@ -2483,9 +2595,46 @@ syncSaveButtons();
       +'<p class="sc-meta">'+esc(String(r.rep_label_fa||"").replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,"").trim())+ai+'</p></div>'
       +'<button class="chan-open" type="button" data-opench="'+esc(r.channel_id)+'">باز کردن</button></article>';
   }
+  /* P1.5 grid holes: dense flow backfills most; an unpaired Short
+     before a final Long still leaves one hole — swap that Long ahead
+     of the unpaired Short (minimal reorder, counts untouched). */
+  function fixGridHoles(){
+    ["liveGrid","radarGrid"].forEach(function(id){
+      var grid=document.getElementById(id); if(!grid) return;
+      for(var guard=0; guard<4; guard++){
+        var sec=document.getElementById("liveSection");
+        var expanded=sec&&sec.classList.contains("expanded");
+        var items=Array.prototype.slice.call(grid.children).filter(function(el){
+          return el.classList.contains("live-card") && el.style.display!=="none"
+            && (expanded || !el.classList.contains("extra"));
+        });
+        var rows=[];
+        items.forEach(function(el){
+          var isShort=el.classList.contains("is-short"), placed=false;
+          for(var r=0;r<rows.length&&!placed;r++){
+            if(isShort){
+              for(var c=0;c<2;c++) if(!rows[r][c]){ rows[r][c]=el; placed=true; break; }
+            }else if(!rows[r][0]&&!rows[r][1]){ rows[r][0]=rows[r][1]=el; placed=true; }
+          }
+          if(!placed) rows.push(isShort?[el,null]:[el,el]);
+        });
+        var holeRow=-1;
+        for(var r2=0;r2<rows.length-1;r2++) if(!rows[r2][0]||!rows[r2][1]){ holeRow=r2; break; }
+        if(holeRow===-1) break;
+        var unpaired=rows[holeRow][0]||rows[holeRow][1];
+        var idx=items.indexOf(unpaired), longAfter=null;
+        for(var i=idx+1;i<items.length;i++) if(!items[i].classList.contains("is-short")){ longAfter=items[i]; break; }
+        if(!longAfter) break;
+        grid.insertBefore(longAfter, unpaired);
+      }
+    });
+  }
   function applyFilter(f){
     var liveSec=document.getElementById("liveSection");
     var radarSec=document.getElementById("radarSection");
+    /* P0.1 filter scope: a non-«همه» pill hides every below-strip
+       section, so the pill count describes the whole screen */
+    document.body.classList.toggle("spec-filtered", f!=="all");
     if(f==="all_hits"){
       var rows=(D.CHANNEL_INDEX||[]).filter(function(r){return r.all_hits;});
       allHitsGrid.innerHTML=rows.map(allHitsCard).join("");
@@ -2494,7 +2643,8 @@ syncSaveButtons();
       if(radarSec) radarSec.style.display="none";
       var more=document.getElementById("liveMoreBtn"); if(more) more.style.display="none";
       note.hidden=false;
-      note.textContent=fa(rows.length)+" کانال کل‌کانال‌ترکیده از فهرست کانال‌ها";
+      note.innerHTML=fa(rows.length)+" کانال کل‌کانال‌ترکیده از فهرست کانال‌ها"
+        +'<button type="button" class="spec-reset" data-spec-reset>نمایش همه‌ی بخش‌ها</button>';
       return;
     }
     allHitsGrid.hidden=true; allHitsGrid.innerHTML="";
@@ -2504,8 +2654,13 @@ syncSaveButtons();
       if(liveSec) liveSec.classList.remove("expanded");
       allCards().forEach(function(c){ c.style.display=""; });
       var btn=document.getElementById("liveMoreBtn");
-      if(btn && document.querySelectorAll("#liveGrid .live-card").length>6) btn.style.display="";
+      if(btn && document.querySelectorAll("#liveGrid .live-card").length>6){
+        btn.style.display="";
+        btn.setAttribute("aria-expanded","false");
+        btn.textContent="مشاهده همه‌ی تازه‌ها ("+fa(document.querySelectorAll("#liveGrid .live-card").length)+")";
+      }
       note.hidden=true; note.textContent="";
+      fixGridHoles();
       return;
     }
     if(liveSec) liveSec.classList.add("expanded");
@@ -2515,15 +2670,27 @@ syncSaveButtons();
       card.style.display=ok?"":"none"; if(ok) shown++;
     });
     note.hidden=false;
-    note.textContent=shown?fa(shown)+" کارت با این فیلتر":"کارتی با این فیلتر نیست.";
+    note.innerHTML=(shown?fa(shown)+" کارت با این فیلتر":"کارتی با این فیلتر نیست.")
+      +'<button type="button" class="spec-reset" data-spec-reset>نمایش همه‌ی بخش‌ها</button>';
+    fixGridHoles();
   }
+  note.addEventListener("click", function(e){
+    if(e.target.closest && e.target.closest("[data-spec-reset]")){
+      applyFilter("all"); renderPills("all"); haptic();
+    }
+  });
+  var liveMoreBtn=document.getElementById("liveMoreBtn");
+  if(liveMoreBtn) liveMoreBtn.addEventListener("click", function(){
+    fixGridHoles(); renderPills(currentFilter);
+  });
+  fixGridHoles();
   renderPills("all");
   pills.addEventListener("click", function(e){
     var b=e.target.closest?e.target.closest(".fpill"):null; if(!b) return;
     haptic();
     var f=b.getAttribute("data-f");
-    renderPills(f);
     applyFilter(f);
+    renderPills(f);
   });
 
   /* --- channel search (placeholder promise) --- */
@@ -2540,13 +2707,13 @@ syncSaveButtons();
     }
     (D.CHANNEL_INDEX||[]).forEach(function(r){
       var info=chanInfo[r.channel_id]||{};
-      consider(r.channel_id,r.channel,info.handle,info.avatar,info.subs!=null?info.subs:r.subs,r.ai,
+      consider(r.channel_id,r.channel,info.handle,info.avatar,r.subs!=null?r.subs:info.subs,r.ai,
         (r.all_hits?"کل‌کانال‌ترکیده":(r.zero_to_one?"۰ به ۱":""))+(r.effective_age_days!=null?" • سن مؤثر "+fa(Math.round(r.effective_age_days))+" روز":""));
     });
     ((D.CHANNELS||{}).truly||[]).concat((D.CHANNELS||{}).sustained||[]).forEach(function(c){ consider(c.cid,c.name,c.handle,c.avatar,c.subs,c.ai,"کانال ترکیده"); });
-    (D.NICHES||[]).forEach(function(n){ consider(n.cid,n.name,n.handle,n.avatar_url,n.subs,(idx[n.cid]||{}).ai,"نیچ "+(n.topic_fa||"")); });
+    (D.NICHES||[]).forEach(function(n){ var ci2=idx[n.cid]||{}; consider(n.cid,n.name,n.handle,n.avatar_url,ci2.subs!=null?ci2.subs:n.subs,ci2.ai,"نیچ "+(n.topic_fa||"")); });
     ((D.MY_COMPETITORS||{}).competitors||[]).forEach(function(c){ consider(c.channel_id,c.title,c.handle,c.avatar,c.subs,c.ai,"رقیب من"); });
-    (live.discoveries||[]).forEach(function(v){ var info=chanInfo[v.channel_id]||{}; consider(v.channel_id,v.channel,info.handle,info.avatar,v.subs!=null?v.subs:info.subs,v.ai,"در تازه‌ها"); });
+    (live.discoveries||[]).forEach(function(v){ var info=chanInfo[v.channel_id]||{}; var ci3=idx[v.channel_id]||{}; consider(v.channel_id,v.channel,info.handle,info.avatar,ci3.subs!=null?ci3.subs:(v.subs!=null?v.subs:info.subs),v.ai===true?true:ci3.ai,"در تازه‌ها"); });
     return out.slice(0,12);
   }
   function renderChannelSearch(){
@@ -2578,7 +2745,9 @@ syncSaveButtons();
 
   /* --- bottom sheet with exit animation --- */
   var wrap=document.createElement("div"); wrap.className="sheet-wrap"; wrap.id="specSheet";
-  wrap.innerHTML='<div class="sheet-bg"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sheet-grab"></div><div id="sheetBody"></div></div>';
+  wrap.innerHTML='<div class="sheet-bg"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sheet-grab"></div>'
+    +'<button type="button" class="sheet-close" aria-label="بستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+    +'<div id="sheetBody"></div></div>';
   document.body.appendChild(wrap);
   var closeTimer=null;
   function closeSheet(){
@@ -2588,6 +2757,7 @@ syncSaveButtons();
     closeTimer=setTimeout(function(){ wrap.classList.remove("open"); wrap.classList.remove("closing"); },230);
   }
   wrap.querySelector(".sheet-bg").addEventListener("click",closeSheet);
+  wrap.querySelector(".sheet-close").addEventListener("click",closeSheet);
   function openSheet(html){
     clearTimeout(closeTimer); wrap.classList.remove("closing");
     document.getElementById("sheetBody").innerHTML=html;
@@ -2600,12 +2770,12 @@ syncSaveButtons();
     if(r.zero_to_one) h+=' <span class="badge-am">انفجار ۰ به ۱</span>';
     if(r.super_young) h+=' <span class="badge-am">فوق‌جوان</span>';
     if(r.ai===true) h+=' <span class="badge-ai">AI</span>';
-    else if(r.ai!==false) h+=' <span class="badge-ai">❔ نامشخص</span>';
+    else if(r.ai!==false) h+=' <span class="badge-ai ai-unk-badge">❔ نامشخص</span>';
     return h;
   }
   function channelSheet(r){
     var info=chanInfo[r.channel_id]||{};
-    var subs=info.subs!=null?info.subs:r.subs;
+    var subs=r.subs!=null?r.subs:info.subs;
     var med = Math.max(r.median_long||0, r.median_short||0, r.median_views||0) || null;
     var seen={}, vids=[];
     function addVid(id,title,views,mult,score){
@@ -2622,8 +2792,11 @@ syncSaveButtons();
     vids=vids.slice(0,3);
     var vh=vids.map(function(v){
       var pill=(typeof multPill==="function")?multPill(v.mult):"";
-      return '<p style="margin:10px 0"><a href="https://www.youtube.com/watch?v='+esc(v.id)+'" target="_blank" rel="noopener" style="text-decoration:none;color:#F3F4F6"><b dir="ltr" style="display:block;text-align:left;font-size:13.5px">'+esc(v.title)+'</b></a>'
-      +'<span style="color:#9CA3AF;font-size:12.5px">'+fa(v.views)+' بازدید'+(v.score!=null?' • امتیاز ویدیو '+fa(Math.round(v.score*10)/10)+' از ۱۰۰':'')+'</span> '+pill+'</p>'; }).join("");
+      return '<div class="lrow" data-open="'+esc(v.id)+'" role="button" tabindex="0" aria-label="تماشا در یوتیوب: '+esc(v.title)+'">'
+      +'<img src="https://i.ytimg.com/vi/'+esc(v.id)+'/mqdefault.jpg" alt="تامبنیل: '+esc(v.title)+'" loading="lazy" onerror="this.style.visibility=\'hidden\'" />'
+      +'<span class="lt ltr">'+esc(v.title)
+      +'<span class="lv">'+fa(v.views)+' بازدید'+(v.score!=null?' • امتیاز ویدیو '+fa(Math.round(v.score*10)/10)+' از ۱۰۰':'')+'</span></span>'
+      +pill+'</div>'; }).join("");
     openSheet(
       "<h3>"+esc(String(r.channel||info.name||"").trim())+"</h3>"+
       '<p style="margin:4px 0">'+badges(r)+'</p>'+
@@ -2655,8 +2828,23 @@ syncSaveButtons();
     mine:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21Z"/></svg>'};
   var MENU=[["ideas","ایده‌ها"],["keywords","کلمات کلیدی"],
             ["tools","ابزارها و ماشین‌حساب درآمد"],["mine","ذخیره‌شده‌های من"]];
+  function syncTabs(name){
+    var map={niches:"niches",competitors:"waves"};
+    document.querySelectorAll(".bnav-in [data-tab]").forEach(function(x){
+      var t=x.getAttribute("data-tab"), on=false;
+      if(map[name]) on=(t===map[name]);
+      else if(name==="channels") on=(t==="live"||t==="channels")
+        ? x.getAttribute("aria-pressed")==="true" : false;
+      x.setAttribute("aria-pressed", on?"true":"false");
+    });
+    if(name==="channels" && !document.querySelector('.bnav-in [data-tab][aria-pressed="true"]')){
+      var c=document.querySelector('.bnav-in [data-tab="channels"]');
+      if(c) c.setAttribute("aria-pressed","true");
+    }
+  }
   function goView(name){
     document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.id==="view-"+name); });
+    syncTabs(name);
     try{ history.pushState(null,"","#"+name); }catch(e){}
     window.scrollTo(0,0);
   }
@@ -2672,6 +2860,39 @@ syncSaveButtons();
       b.addEventListener("click",function(){ closeSheet(); goView(b.getAttribute("data-go")); });
     });
   });
+
+  /* --- R2: radar alert photos from panel lookup (initial fallback) --- */
+  document.querySelectorAll("#radarAlerts .chan-alert").forEach(function(card){
+    var info=chanInfo[card.getAttribute("data-opench")]||{};
+    var slot=card.querySelector(".alert-ava");
+    if(info.avatar && slot){
+      var img=document.createElement("img");
+      img.className="alert-ava"; img.src=info.avatar; img.alt=""; img.loading="lazy";
+      img.onerror=function(){ img.remove(); };
+      slot.replaceWith(img);
+    }
+  });
+
+  /* --- R2 P2.1: hunt panel into details; long paras never mid-cut --- */
+  var hunt=document.querySelector("#view-ideas .discovery");
+  if(hunt){
+    var hw=document.createElement("details"); hw.className="hunt-wrap"; hw.id="huntWrap";
+    hw.innerHTML="<summary>فیلتر شکار جوان و پربازدید</summary>";
+    hunt.parentNode.insertBefore(hw,hunt); hw.appendChild(hunt);
+  }
+  document.querySelectorAll(".view-head p, .bp-formula, .sust-sub, .entry-sub").forEach(function(p){
+    if(p.id==="moneyOut" || p.closest("#view-tools") || p.closest("details")) return;
+    if((p.textContent||"").trim().length<170) return;
+    var d=document.createElement("details"); d.className="long-note";
+    d.innerHTML="<summary>توضیح بیشتر</summary>";
+    p.parentNode.insertBefore(d,p); d.appendChild(p);
+  });
+  var ce=document.getElementById("chanEmpty");
+  if(ce && typeof emptyState==="function") ce.innerHTML=emptyState('filter','با این فیلترها کانالی نیست',
+    'فیلتر «فقط بدون چهره» را خاموش کن یا عددها را کمتر کن.','حذف فیلترها','clear-chan');
+  var ne=document.getElementById("nicheEmpty");
+  if(ne && typeof emptyState==="function") ne.innerHTML=emptyState('search','نیچی پیدا نشد',
+    'با این جستجو و فیلتر نیچی نیست؛ فیلتر موضوع را عوض کن یا جستجو را خالی کن.','حذف فیلترها','clear-niche');
 
   /* --- waves move into competitors view --- */
   var waves=document.getElementById("wavesSection"), comp=document.getElementById("view-competitors");
@@ -2694,6 +2915,7 @@ syncSaveButtons();
       haptic();
       bnavIn.querySelectorAll("[data-tab]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
       var t=TABS.filter(function(x){return x[0]===b.getAttribute("data-tab");})[0];
+      if(t[0]==="channels" && currentFilter!=="all"){ applyFilter("all"); renderPills("all"); }
       goView(t[2]);
       if(t[3]){ var el=document.getElementById(t[3])||document.querySelector(".chan-list");
         if(el) setTimeout(function(){ el.scrollIntoView({behavior:"smooth",block:"start"}); },60); }
@@ -2701,3 +2923,42 @@ syncSaveButtons();
   }
 })();
 
+
+;
+
+/* R2 P1.1 expandable header search; search behavior = existing
+   searchInput listeners, untouched. P2.3 empty-state CTA delegate. */
+(function(){
+  var t=document.getElementById("searchToggle"),row=document.getElementById("searchRow"),
+      inp=document.getElementById("searchInput"),clr=document.getElementById("searchClear"),
+      dot=document.getElementById("searchDot");
+  if(t&&row&&inp){
+    function sync(){ if(clr) clr.hidden=!inp.value; if(dot) dot.hidden=!inp.value||!row.hidden; }
+    function open(){ row.hidden=false; t.setAttribute("aria-expanded","true"); sync(); inp.focus(); }
+    function close(clear){
+      if(clear&&inp.value){ inp.value=""; inp.dispatchEvent(new Event("input",{bubbles:true})); }
+      row.hidden=true; t.setAttribute("aria-expanded","false"); sync();
+    }
+    t.addEventListener("click",function(){ row.hidden?open():close(false); });
+    if(clr) clr.addEventListener("click",function(){ close(true); t.focus(); });
+    inp.addEventListener("input",sync);
+    inp.addEventListener("keydown",function(e){ if(e.key==="Escape") close(true); });
+    sync();
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("[data-es-action]"):null; if(!b) return;
+    var a=b.getAttribute("data-es-action");
+    if(a==="clear-filters"){
+      var p=document.querySelector('.fpill[data-f="all"]'); if(p) p.click();
+      var cf=document.getElementById("clearFiltersBtn"); if(cf) cf.click();
+    }
+    if(a==="goto-ideas"){ location.hash="ideas"; }
+    if(a==="clear-search"&&inp){ inp.value=""; inp.dispatchEvent(new Event("input",{bubbles:true})); }
+    if(a==="clear-chan"){ var cc=document.getElementById("chClearBtn"); if(cc) cc.click(); }
+    if(a==="clear-niche"){
+      var np=document.querySelector('[data-ntopic="all"]'); if(np) np.click();
+      var ns=document.getElementById("nicheSearch");
+      if(ns){ ns.value=""; ns.dispatchEvent(new Event("input",{bubbles:true})); }
+    }
+  });
+})();

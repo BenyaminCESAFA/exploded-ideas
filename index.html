@@ -626,7 +626,26 @@
   }
   .live-card.extra{display:none}
   .live-section.expanded .live-card.extra{display:flex}
-  @media (max-width:700px){ .live-grid{grid-template-columns:1fr} .live-card .lthumb{flex-basis:104px; width:104px} .live-card .lthumb img{width:104px} }
+  @media (max-width:700px){
+    .live-grid{grid-template-columns:1fr; gap:16px}
+    .live-card{flex-direction:column; gap:10px; padding:10px}
+    .live-card .lthumb{flex:none; width:100%}
+    .live-card .lthumb img{width:100%; aspect-ratio:16/9; border-radius:10px}
+    .live-card .lbody{gap:6px; padding:2px 2px 4px}
+    .live-card .ltitle{font-size:16.5px; line-height:1.45; -webkit-line-clamp:3}
+    .live-card .lchan{font-size:13.5px}
+    .live-card .lnote{font-size:13px}
+    .live-stats{gap:7px; margin-top:6px}
+    .live-stats .stat{font-size:12.5px; padding:6px 9px}
+    .kind-badge,.repeat-badge,.found-badge{font-size:12px; padding:4px 10px}
+    .grid{grid-template-columns:1fr; gap:26px}
+    .card-title{font-size:17.5px; line-height:1.5}
+    .card-body{gap:7px; padding-top:13px}
+    .views-big{font-size:22px}
+    .channel{font-size:15px}
+    .meta{font-size:14.5px}
+    .stat{font-size:13px; padding:6px 10px}
+  }
   /* ---------- channels view ---------- */
   .thumb-fallback{direction:ltr}
   .grid{scroll-margin-top:120px}
@@ -1091,7 +1110,7 @@
         <span>جستجو</span>
       </button>
     </div>
-    <div class="scan-label">آخرین اسکن: <b>۲۰ آذر ۱۴۰۵</b></div>
+    <div class="scan-label">آخرین اسکن: <b id="scanDateFa">—</b></div>
     <div class="scan-label" style="border-color:rgba(46,166,64,.55);color:#7ee2a0">✓ فقط ویدیوهای زیر ۳ ماه نمایش داده می‌شوند</div>
     <div class="quota" id="quotaBox">
       <button class="quota-pill" id="quotaPill" type="button" aria-expanded="false"></button>

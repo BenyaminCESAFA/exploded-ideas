@@ -620,7 +620,7 @@ function renderLive(){
   if(!grid || !status || typeof LIVE === "undefined") return;
   var st = LIVE.stats || {};
   var cycFa = "۰۰:۰۷";
-  if(st.last_run){ var lr = new Date(st.last_run); if(!isNaN(lr.getTime())){ var tm = (lr.getUTCHours() * 60 + lr.getUTCMinutes() + 210) % 1440; var hh = String(Math.floor(tm / 60)), mm = String(tm % 60); if(hh.length < 2) hh = "0" + hh; if(mm.length < 2) mm = "0" + mm; cycFa = faNum(hh + ":" + mm); } }
+  if(st.last_run || LIVE.generated_at){ var lr = new Date(st.last_run || LIVE.generated_at); if(!isNaN(lr.getTime())){ var tm = (lr.getUTCHours() * 60 + lr.getUTCMinutes() + 210) % 1440; var hh = String(Math.floor(tm / 60)), mm = String(tm % 60); if(hh.length < 2) hh = "0" + hh; if(mm.length < 2) mm = "0" + mm; cycFa = faNum(hh + ":" + mm); } }
   var accFa = "";
   if(typeof CHANNELS !== "undefined" && st.channels_under_radar){
     var nExpl = (CHANNELS.truly || []).length + (CHANNELS.sustained || []).length;
@@ -630,7 +630,10 @@ function renderLive(){
   } else if(st.accounting_fa){
     accFa = ' — ' + st.accounting_fa;
   }
-  status.innerHTML = '<span class="dot-live" aria-hidden="true"></span><span>' + esc(LIVE.stats_line_fa || ('دیتاسنتر: ' + faNum(fmtFull(st.videos_tracked || 0)) + ' ویدیو زیر نظر، ' + faNum(fmtFull(st.snapshots || 0)).replace(/,/g,"٬") + ' اسنپ‌شات، آخرین چرخه ' + cycFa)) + esc(accFa) + '</span>';
+  var sd = document.getElementById("scanDateFa");
+  if(sd && LIVE.generated_at){ try{ sd.textContent = new Intl.DateTimeFormat("fa-IR",{timeZone:"Asia/Tehran",day:"numeric",month:"long",year:"numeric"}).format(new Date(LIVE.generated_at)); }catch(e){} }
+  var statsLine = 'دیتاسنتر: ' + faNum(fmtFull(st.videos_tracked || 0)).replace(/,/g,"٬") + ' ویدیو زیر نظر، ' + faNum(fmtFull(st.snapshots || 0)).replace(/,/g,"٬") + ' اسنپ‌شات، ' + faNum(st.channels_under_radar || st.channels_tracked || 0) + ' کانال زیر رادار، آخرین چرخه ' + cycFa;
+  status.innerHTML = '<span class="dot-live" aria-hidden="true"></span><span>' + esc(statsLine) + esc(accFa) + '</span>';
   /* قانون سخت زیر ۳ ماه: age_hours خود ویدیو باید صریحاً ثبت شده و کمتر از ۲۱۶۰ ساعت (۹۰ روز) باشد؛ بدون سن یا سن نامشخص = حذف، بدون هیچ استنباطی */
   var liveExcludedOld = 0;
   var freshDiscoveries = (LIVE.discoveries || []).filter(function(d){

@@ -2336,3 +2336,176 @@ syncSaveButtons();
 ;
 (function(){try{var dv=document.getElementById("dataVersionLine");if(dv&&typeof LIVE!=="undefined"&&LIVE.generated_at){dv.textContent="نسخه‌ی داده‌ی این صفحه: اسنپ‌شات واحد "+LIVE.generated_at.slice(0,16).replace("T"," ")+" UTC — همه‌ی تب‌ها از همین نسخه می‌خوانند.";}}catch(e){}})();
 (function(){try{var ageH=(Date.now()-SCAN_DATE.getTime())/3600000;if(ageH>24){var b=document.createElement("div");b.setAttribute("dir","rtl");b.style.cssText="background:#5a1f1f;color:#ffd7d7;padding:10px 14px;font-size:13px;text-align:center";b.textContent="⚠️ داده‌ی اسکن بیش از ۲۴ ساعت قدیمی است؛ سن ویدیوها با تاریخ امروز حساب می‌شود ولی رتبه‌بندی ممکن است کهنه باشد.";document.body.insertBefore(b,document.body.firstChild);}}catch(e){}})();
+;
+
+/* ===== SPEC UI layer: KPI, filters, 4-tab bar, bottom sheet, Telegram polish ===== */
+(function(){
+  "use strict";
+  var D = window.__DATA__ || {};
+  var tg = (window.Telegram && window.Telegram.WebApp) || null;
+  try{ if(tg){ tg.ready(); tg.expand(); tg.setHeaderColor("#0B0E14"); tg.setBackgroundColor("#0B0E14"); } }catch(e){}
+  function haptic(){ try{ if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light"); }catch(e){} }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function fa(n){ try{ return Number(n).toLocaleString("fa-IR"); }catch(e){ return String(n); } }
+  function compact(n){ if(n==null||isNaN(n)) return "—"; n=Number(n);
+    if(Math.abs(n)>=1e6) return (n/1e6).toFixed(1).replace(/\.0$/,"")+"M";
+    if(Math.abs(n)>=1e3) return (n/1e3).toFixed(1).replace(/\.0$/,"")+"K";
+    return String(Math.round(n)); }
+  function relFa(iso){ if(!iso) return ""; var m=Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000));
+    if(m<1) return "همین حالا"; if(m<60) return fa(m)+" دقیقه پیش";
+    var h=Math.round(m/60); if(h<24) return fa(h)+" ساعت پیش"; return fa(Math.round(h/24))+" روز پیش"; }
+
+  var live = D.LIVE || {}, stats = live.stats || {};
+  var idx = {}; (D.CHANNEL_INDEX||[]).forEach(function(r){ idx[r.channel_id]=r; });
+  var byVideo = {}; (live.discoveries||[]).concat(live.strong_new_finds||[]).forEach(function(v){ byVideo[v.video_id]=v; });
+
+  /* --- header: live dot + relative sync + menu button --- */
+  var brand = document.querySelector(".brand h1");
+  if(brand && live.generated_at){
+    var s=document.createElement("span"); s.className="sync-rel";
+    s.innerHTML='<span class="live-dot"></span>'+esc(relFa(live.generated_at));
+    brand.appendChild(document.createElement("br")); brand.appendChild(s);
+  }
+  var topIn = document.querySelector(".topbar-in");
+  var menuBtn = document.createElement("button");
+  menuBtn.className="menu-btn"; menuBtn.type="button"; menuBtn.setAttribute("aria-label","بخش‌های بیشتر");
+  menuBtn.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  if(topIn) topIn.appendChild(menuBtn);
+
+  /* --- KPI strip --- */
+  var hot = (D.CHANNEL_INDEX||[]).filter(function(r){return r.all_hits||r.zero_to_one;}).length;
+  var kpi = document.createElement("div"); kpi.className="kpi-strip";
+  kpi.innerHTML =
+    '<div class="kpi"><b>'+compact(stats.videos_tracked)+'</b><span>ویدیو زیر نظر</span></div>'+
+    '<div class="kpi"><b>'+compact(stats.channels_under_radar||stats.channels_tracked)+'</b><span>کانال زیر رادار</span></div>'+
+    '<div class="kpi hot"><b>'+compact(hot)+'</b><span>سیگنال داغ</span></div>';
+  var main = document.querySelector("main");
+  if(main) main.insertBefore(kpi, main.firstChild);
+
+  /* --- filter pills above live grid --- */
+  var FILTERS = [
+    ["all","همه"],["all_hits","💎 کل‌کانال‌ترکیده"],["zero","🚀 ۰ به ۱"],
+    ["young","🔥 فوق‌جوان"],["nonai","غیر-AI"],["long","لانگ"],["short","شورت"]];
+  var pills = document.createElement("div"); pills.className="fpills"; pills.id="specFilters";
+  pills.innerHTML = FILTERS.map(function(f,i){
+    return '<button type="button" class="fpill'+(i===0?" on":"")+'" data-f="'+f[0]+'">'+f[1]+"</button>"; }).join("");
+  var liveGrid = document.getElementById("liveGrid");
+  if(liveGrid && liveGrid.parentNode) liveGrid.parentNode.insertBefore(pills, liveGrid);
+  function cardMeta(card){
+    var vid = card.getAttribute("data-open"), ch = card.getAttribute("data-opench");
+    if(vid && byVideo[vid]) return byVideo[vid];
+    if(ch && idx[ch]) return idx[ch];
+    return null;
+  }
+  function pass(m,f){
+    if(f==="all") return true; if(!m) return false;
+    if(f==="all_hits") return !!m.all_hits;
+    if(f==="zero") return !!m.zero_to_one;
+    if(f==="young") return !!m.super_young;
+    if(f==="nonai") return m.ai===false;
+    if(f==="long") return m.duration_sec!=null && m.duration_sec>180;
+    if(f==="short") return m.duration_sec!=null && m.duration_sec<=180;
+    return true;
+  }
+  pills.addEventListener("click", function(e){
+    var b=e.target.closest?e.target.closest(".fpill"):null; if(!b) return;
+    haptic();
+    pills.querySelectorAll(".fpill").forEach(function(x){x.classList.toggle("on",x===b);});
+    var f=b.getAttribute("data-f"), shown=0;
+    document.querySelectorAll("#liveGrid .live-card, #radarGrid .live-card").forEach(function(card){
+      var ok=pass(cardMeta(card),f);
+      card.style.display=ok?"":"none"; if(ok) shown++;
+    });
+    var note=document.getElementById("specFilterNote");
+    if(!note){ note=document.createElement("p"); note.id="specFilterNote"; note.className="live-sub";
+      if(liveGrid&&liveGrid.parentNode) liveGrid.parentNode.insertBefore(note,liveGrid); }
+    note.textContent = f==="all" ? "" : (shown? fa(shown)+" کارت با این فیلتر" : "کارتی با این فیلتر در نوار زنده نیست.");
+  });
+
+  /* --- bottom sheet --- */
+  var wrap=document.createElement("div"); wrap.className="sheet-wrap"; wrap.id="specSheet";
+  wrap.innerHTML='<div class="sheet-bg"></div><div class="sheet" role="dialog" aria-modal="true"><div class="sheet-grab"></div><div id="sheetBody"></div></div>';
+  document.body.appendChild(wrap);
+  function closeSheet(){ wrap.classList.remove("open"); }
+  wrap.querySelector(".sheet-bg").addEventListener("click",closeSheet);
+  function openSheet(html){ document.getElementById("sheetBody").innerHTML=html; wrap.classList.add("open"); haptic(); }
+  function badges(r){
+    var h="";
+    if(r.all_hits) h+=' <span class="badge-em">💎 کل‌کانال‌ترکیده</span>';
+    if(r.zero_to_one) h+=' <span class="badge-am">🚀 انفجار ۰ به ۱</span>';
+    if(r.super_young) h+=' <span class="badge-am">🔥 فوق‌جوان</span>';
+    if(r.ai===true) h+=' <span class="badge-ai">AI</span>';
+    return h;
+  }
+  function channelSheet(r){
+    var med = Math.max(r.median_long||0, r.median_short||0, r.median_views||0) || null;
+    var vids=(live.discoveries||[]).filter(function(v){return v.channel_id===r.channel_id;}).slice(0,3);
+    var vh=vids.map(function(v){
+      return '<p style="margin:8px 0"><a href="'+esc(v.url||("https://www.youtube.com/watch?v="+v.video_id))+'" target="_blank" rel="noopener" style="text-decoration:none"><b dir="ltr" style="display:block;text-align:left;font-size:13.5px">'+esc(v.title)+'</b></a>'+
+      '<span style="color:#9CA3AF;font-size:12px">'+compact(v.views_now)+' بازدید'+(v.retention_s72!=null?' • ماندگاری S72: '+v.retention_s72:'')+'</span></p>'; }).join("");
+    openSheet(
+      "<h3>"+esc(r.channel)+badges(r)+"</h3>"+
+      '<p class="sub">'+compact(r.subs)+' ساب • '+fa(r.video_count||"—")+' ویدیو</p>'+
+      '<div class="sheet-grid">'+
+      '<div class="cell"><b>'+(r.effective_age_days!=null?fa(Math.round(r.effective_age_days)):"—")+'</b><span>سن مؤثر (روز)</span></div>'+
+      '<div class="cell"><b>'+compact(med)+'</b><span>میانه‌ی بازدید</span></div>'+
+      '<div class="cell"><b>'+(r.sub_conv_per_1k!=null?r.sub_conv_per_1k:"—")+'</b><span>جذب ساب /۱K</span></div>'+
+      '<div class="cell"><b>'+(r.creation_age_days!=null?fa(Math.round(r.creation_age_days)):"—")+'</b><span>سن ساخت (روز)</span></div>'+
+      '<div class="cell"><b>'+(r.first_hit_video_num!=null?fa(r.first_hit_video_num):"—")+'</b><span>ویدیوی اولین هیت</span></div>'+
+      '<div class="cell"><b>'+esc(r.rep_label_fa||"—")+'</b><span>اعتبار</span></div></div>'+
+      (vh?'<p style="font-weight:800;margin:14px 0 2px">ویدیوهای برتر در نوار زنده</p>'+vh:"")+
+      '<a class="yt-btn" href="https://www.youtube.com/channel/'+esc(r.channel_id)+'" target="_blank" rel="noopener">باز کردن در یوتیوب</a>');
+  }
+  document.addEventListener("click", function(e){
+    var card=e.target.closest?e.target.closest(".chan-card"):null;
+    if(!card) return;
+    if(e.target.closest("button,a,input,select,summary,details")) return;
+    var nameEl=card.querySelector(".chan-name");
+    var name=nameEl?nameEl.textContent.trim():"";
+    var r=null; (D.CHANNEL_INDEX||[]).forEach(function(x){ if(x.channel===name) r=x; });
+    if(r) channelSheet(r);
+  });
+
+  /* --- menu sheet: remaining views --- */
+  var MENU=[["ideas","💡 ایده‌ها (۶۰ ویدیوی برتر)"],["keywords","🔑 کلمات کلیدی"],
+            ["tools","🧰 ابزارها و ماشین‌حساب درآمد"],["mine","⭐ ذخیره‌شده‌های من"]];
+  function goView(name){
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.id==="view-"+name); });
+    try{ history.pushState(null,"","#"+name); }catch(e){}
+    window.scrollTo(0,0);
+  }
+  menuBtn.addEventListener("click", function(){
+    openSheet("<h3>بخش‌های بیشتر</h3>"+MENU.map(function(m){
+      return '<button type="button" class="menu-item" data-go="'+m[0]+'">'+m[1]+"</button>"; }).join(""));
+    wrap.querySelectorAll("[data-go]").forEach(function(b){
+      b.addEventListener("click",function(){ closeSheet(); goView(b.getAttribute("data-go")); });
+    });
+  });
+
+  /* --- waves move into competitors view (موج‌ها و رقبا) --- */
+  var waves=document.getElementById("wavesSection"), comp=document.getElementById("view-competitors");
+  if(waves&&comp) comp.appendChild(waves);
+
+  /* --- 4-tab bar, line SVG icons, no emoji --- */
+  var ICONS={
+    live:'<svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>',
+    channels:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10 9.5 5 2.5-5 2.5z"/></svg>',
+    niches:'<svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>',
+    waves:'<svg viewBox="0 0 24 24"><path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 3.5-3 5-1.5"/><path d="M2 17c2.5-4 5-4 7.5 0s5 4 7.5 0 3.5-3 5-1.5"/></svg>'};
+  var TABS=[["live","زنده","channels","liveSection"],["channels","کانال‌ها","channels","chanList"],
+            ["niches","نیچ‌ها","niches",null],["waves","موج‌ها و رقبا","competitors",null]];
+  var bnavIn=document.querySelector(".bnav-in");
+  if(bnavIn){
+    bnavIn.innerHTML=TABS.map(function(t,i){
+      return '<button type="button" data-tab="'+t[0]+'" aria-pressed="'+(i===0)+'">'+ICONS[t[0]]+"<span>"+t[1]+"</span></button>"; }).join("");
+    bnavIn.addEventListener("click",function(e){
+      var b=e.target.closest?e.target.closest("[data-tab]"):null; if(!b) return;
+      haptic();
+      bnavIn.querySelectorAll("[data-tab]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+      var t=TABS.filter(function(x){return x[0]===b.getAttribute("data-tab");})[0];
+      goView(t[2]);
+      if(t[3]){ var el=document.getElementById(t[3])||document.querySelector(".chan-list");
+        if(el) setTimeout(function(){ el.scrollIntoView({behavior:"smooth",block:"start"}); },60); }
+    });
+  }
+})();

@@ -1841,7 +1841,7 @@ function renderChannels(){
     return fa - fb;
   });
   document.getElementById("sustainedList").innerHTML = sustSorted.map(function(c, i){ return chanCardHTML(c, true, CHANNELS.truly.length + i + 1); }).join("") || '<p class="spark-note">با این فیلترها کانال پایداری نیست.</p>';
-  document.getElementById("chCount").textContent = faNum(list.length + sustFiltered.length) + " کانال از " + faNum(CHANNELS.truly.length + CHANNELS.sustained.length) + " کانال ترکیده (" + faNum(list.length) + " واقعاً ترکیده + " + faNum(sustFiltered.length) + " پایدار) — رتبه بر اساس: " + ({bp:"احتمال انفجار بعدی", score:"امتیاز کانال", spd:"ساب در روز", mult:"بهترین ضریب", young:"جوان‌ترین"}[chState.sort] || chState.sort);
+  var _cc = document.getElementById("chCount"); _cc.textContent = faNum(list.length + sustFiltered.length) + " کانال • " + faNum(list.length) + " ترکیده + " + faNum(sustFiltered.length) + " پایدار"; _cc.title = "رتبه بر اساس: " + ({bp:"احتمال انفجار بعدی", score:"امتیاز کانال", spd:"ساب در روز", mult:"بهترین ضریب", young:"جوان‌ترین"}[chState.sort] || chState.sort);
   (function(){
     var note = document.getElementById("chanFreshNote");
     if(!note) return;
@@ -2070,22 +2070,23 @@ function renderEntrySection(){
   }).filter(function(n){ return n.niche; });
   var topList = golden.length ? golden : list.slice(0, 5);
   var top5 = topList.slice(0, 5).map(function(n, i){
-    var meta = [esc(n.topic_fa) + " • " + esc(n.style_fa),
-      "نرخ برد کانال‌های کوچک: " + faNum(Math.round((n.win_rate_adj != null ? n.win_rate_adj : n.win_rate_small) * 100)) + "٪ (بر اساس " + faNum(n.sample_n != null ? n.sample_n : n.active_competitors) + " کانال" + (n.low_sample ? " — داده کم، با احتیاط" : "") + ")",
-      "سختی تولید: " + faNum(n.difficulty) + " از ۳",
-      "ماندگاری: " + faNum(Math.round(n.longevity * 100)) + "٪",
-      "ریتم رقبا: " + faNum(String(n.cadence_per_week).replace(".", "٫")) + " در هفته",
-      "رقیب فعال: " + faNum(n.active_competitors),
-      (n.tam_per_competitor != null ? "بازار هر رقیب (۹۰ روز): " + faNum(fmt(n.tam_per_competitor)) + " بازدید" : ""),
-      (n._golden ? "شواهد: " + faNum(n._golden.success_n) + " کانال موفق مستقل، " + faNum(n._golden.young_success_n) + " تای زیر ۹ ماه" : ""),
-      (n.below_tim_threshold ? "زیر آستانه‌ی تیم — فقط هشدار" : "")].filter(function(x){ return x; });
-    (n.penalties || []).forEach(function(p){ meta.push(entryPenaltyFa(p)); });
+    var _hr = (typeof BASE_RATE !== "undefined" && BASE_RATE.niches) ? BASE_RATE.niches.filter(function(x){ return x.niche_key === (n.style_fa + "×" + n.topic_fa); })[0] : null;
+    var _flags = [];
+    if(n.low_sample) _flags.push("داده کم، با احتیاط");
+    if(n.below_tim_threshold) _flags.push("زیر آستانه‌ی تیم — فقط هشدار");
+    (n.penalties || []).forEach(function(p){ _flags.push(entryPenaltyFa(p)); });
     return '<button class="entry-row" type="button" data-entry-jump="' + esc(n.niche) + '">'
-      + '<span class="e-rank">#' + (i + 1) + '</span>'
-      + '<span class="e-main"><span class="e-name">' + esc(n.niche) + aiChip(n) + '</span>'
-      + '<span class="e-meta">' + meta.join(" • ") + '</span>' + baseRateHTML(n.style_fa, n.topic_fa) + '</span>'
-      + '<span class="e-scorebox"><span class="e-score">' + n.entry_score + '<small>شاخص ورود</small></span>'
+      + '<span class="e-head"><span class="e-rank">#' + (i + 1) + '</span>'
+      + '<span class="e-name">' + esc(n.style_fa) + ' × ' + esc(n.topic_fa) + aiChip(n) + '</span>'
+      + '<span class="e-tier">Golden 5</span></span>'
+      + '<span class="e-score-line"><span class="e-score">' + n.entry_score + '<small>شاخص ورود</small></span>'
       + '<span class="e-bar"><i style="width:' + Math.max(0, Math.min(100, n.entry_score)) + '%"></i></span></span>'
+      + '<span class="e-metrics">'
+      + '<span class="e-metric"><b>' + (_hr && _hr.hit_rate != null ? faNum(Math.round(_hr.hit_rate * 100)) + '٪' : '—') + '</b><span>Hit Rate' + (_hr ? ' (' + faNum(_hr.hits) + '/' + faNum(_hr.sampled_n) + ')' : '') + '</span></span>'
+      + '<span class="e-metric"><b>' + faNum(n._golden ? n._golden.success_n : (n.group_success_n != null ? n.group_success_n : '—')) + '</b><span>کانال مستقل موفق</span></span>'
+      + '<span class="e-metric"><b>' + (n.tam_per_competitor != null ? faNum(fmt(n.tam_per_competitor)) : '—') + '</b><span>بازار هر رقیب (۹۰ روز)</span></span>'
+      + '</span>'
+      + (_flags.length ? '<span class="e-flags">' + _flags.map(function(f){ return '<span class="e-flag">' + esc(f) + '</span>'; }).join("") + '</span>' : '')
       + '</button>';
   }).join("");
   function quad(title, desc, cls, items){
@@ -2107,10 +2108,18 @@ function renderEntrySection(){
         return '<h4 class="matrix-title">🌱 سیگنال‌های اولیه (نیازمند تأیید)</h4>'
           + '<p class="entry-sub">این فرمت‌ها هنوز شواهد کافی برای طلایی ندارند (کمتر از ۳ کانال موفق مستقل یا کانال جوان کافی نیست)؛ زیر نظرشان بگیر، روش شرط اصلی نبند.</p>'
           + '<div class="entry-top">' + early.slice(0, 10).map(function(g){
+              var _hr2 = (typeof BASE_RATE !== "undefined" && BASE_RATE.niches) ? BASE_RATE.niches.filter(function(x){ return x.niche_key === (g.style_fa + "×" + g.topic_fa); })[0] : null;
               return '<button class="entry-row" type="button" data-entry-jump="' + esc(g.representative) + '">'
-                + '<span class="e-rank">🌱</span><span class="e-main"><span class="e-name">' + esc(g.style_fa) + ' • ' + esc(g.topic_fa) + '</span>'
-                + '<span class="e-meta">نمونه: ' + esc(g.representative) + ' • ' + faNum(g.success_n) + ' کانال موفق مستقل، ' + faNum(g.young_success_n) + ' تای زیر ۹ ماه • ' + esc(g.early_reason_fa || "") + '</span>' + baseRateHTML(g.style_fa, g.topic_fa) + '</span>'
-                + '<span class="e-scorebox"><span class="e-score">' + g.entry_score + '<small>شاخص ورود نمونه</small></span></span></button>';
+                + '<span class="e-head"><span class="e-rank">🌱</span>'
+                + '<span class="e-name">' + esc(g.style_fa) + ' × ' + esc(g.topic_fa) + '</span>'
+                + '<span class="e-tier early">Early Signal</span></span>'
+                + '<span class="e-score-line"><span class="e-score">' + g.entry_score + '<small>شاخص ورود نمونه</small></span>'
+                + '<span class="e-bar"><i style="width:' + Math.max(0, Math.min(100, g.entry_score)) + '%"></i></span></span>'
+                + '<span class="e-metrics">'
+                + '<span class="e-metric"><b>' + (_hr2 && _hr2.hit_rate != null ? faNum(Math.round(_hr2.hit_rate * 100)) + '٪' : '—') + '</b><span>Hit Rate' + (_hr2 ? ' (' + faNum(_hr2.hits) + '/' + faNum(_hr2.sampled_n) + ')' : '') + '</span></span>'
+                + '<span class="e-metric"><b>' + faNum(g.success_n) + '</b><span>کانال مستقل موفق</span></span>'
+                + '<span class="e-metric"><b>' + faNum(g.young_success_n) + '</b><span>زیر ۹ ماه</span></span>'
+                + '</span></button>';
             }).join("") + '</div>'; })()
     + '<h4 class="matrix-title">🧭 ماتریس ۲×۲ ورود</h4>'
     + '<p class="matrix-axis">محور افقی: سختی تولید (آسان = ۱ تا ۲، سخت = ۳) • محور عمودی: شاخص ورود (بالا = ۶۰ به بالا)</p>'

@@ -645,7 +645,12 @@ function deactivateYoung(){
   syncYoungControls();
 }
 document.getElementById("ageRange").addEventListener("input", function(e){
-  state.maxAgeDays = clampAge(e.target.value); activateYoung("age");
+  var _a = clampAge(e.target.value);
+  if(_a >= 365){ /* R6 P1.4 exact-boundary no-op, same rule as typed 365 */
+    state.youngAge = false; state.youngActive = state.youngViews;
+    document.getElementById("ageValLabel").textContent = "—"; render(); return;
+  }
+  state.maxAgeDays = _a; activateYoung("age");
 });
 document.getElementById("ageInput").addEventListener("input", function(e){
   var n = parseInt(e.target.value, 10);
@@ -654,9 +659,9 @@ document.getElementById("ageInput").addEventListener("input", function(e){
     state.youngAge = false; state.youngActive = state.youngViews;
     document.getElementById("ageValLabel").textContent = "—"; render(); return;
   }
-  if(n > 365){
-    /* R5 P1.3: above the clamp ceiling the filter would be a no-op;
-       never announce it as active — age dimension off, like <=0 */
+  if(n >= 365){
+    /* R5 P1.3 + R6 P1.4: at/above the clamp ceiling the filter is a
+       no-op (panel videos are ≤90d); never announce it as active */
     state.youngAge = false; state.youngActive = state.youngViews;
     document.getElementById("ageValLabel").textContent = "—"; render(); return;
   }
@@ -671,6 +676,14 @@ document.getElementById("viewsInput").addEventListener("input", function(e){
     document.getElementById("viewsValLabel").textContent = "—";
     var ch0 = document.querySelectorAll("[data-views]");
     for(var i0=0;i0<ch0.length;i0++) ch0[i0].setAttribute("aria-pressed","false");
+    render(); return;
+  }
+  if(n <= 1){
+    /* R6 P1.4: views=1 filters nothing — no phantom active bar */
+    state.youngViews = false; state.youngActive = state.youngAge;
+    document.getElementById("viewsValLabel").textContent = "—";
+    var ch1 = document.querySelectorAll("[data-views]");
+    for(var i1=0;i1<ch1.length;i1++) ch1[i1].setAttribute("aria-pressed","false");
     render(); return;
   }
   state.minViews = Math.min(1000000000, n);
@@ -740,34 +753,7 @@ document.getElementById("smallToggle").addEventListener("click", function(){
   render();
 });
 
-/* ---------- quota pill ---------- */
-(function renderQuota(){
-  var pill = document.getElementById("quotaPill");
-  var pop = document.getElementById("quotaPop");
-  if(!pill || !pop) return;
-  var sp = Math.round(QUOTA.searches_used / QUOTA.searches_limit * 100);
-  var up = Math.min(100, Math.round(QUOTA.units_used_approx / QUOTA.units_limit * 100));
-  var unitsShown = Math.min(QUOTA.units_display != null ? QUOTA.units_display : QUOTA.units_used_approx, QUOTA.units_limit);
-  pill.innerHTML = "سهمیه یوتیوب امروز: جستجو <b>" + faNum(QUOTA.searches_used) + " از " + faNum(QUOTA.searches_limit) + "</b> • واحد <b>حدود " + faNum(fmtFull(unitsShown)) + "</b> ▾";
-  pop.innerHTML = "<h4>سهمیه یوتیوب امروز</h4>"
-    + "<div>جستجو: <b>" + faNum(QUOTA.searches_used) + " از " + faNum(QUOTA.searches_limit) + "</b> — باقی‌مانده: " + faNum(QUOTA.searches_limit - QUOTA.searches_used) + "</div>"
-    + '<div class="qbar"><i style="width:' + sp + '%"></i></div>'
-    + "<div>واحد (تقریبی): <b>حدود " + faNum(fmtFull(unitsShown)) + " از " + faNum(fmtFull(QUOTA.units_limit)) + "</b> — باقی‌مانده: حدود " + faNum(fmtFull(Math.max(0, QUOTA.units_limit - unitsShown))) + "</div>"
-    + '<div class="qbar"><i style="width:' + Math.min(100, up) + '%"></i></div>'
-    + "<div>به‌روز شده در آخرین اسکن: <b>" + (function(){ try{ return new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',day:'numeric',month:'long',year:'numeric'}).format(new Date((LIVE&&LIVE.generated_at)||Date.now())); }catch(e){ return 'امروز'; } })() + "</b></div>"
-    + '<p class="qnote">' + esc(QUOTA.units_note_fa || "سهمیه هر روز نیمه‌شب به وقت اقیانوس آرام بازنشانی می‌شود؛ باکت جستجو جداست و واحدها فقط تماس‌های غیرجستجو را می‌شمارند.") + '</p>';
-  pill.addEventListener("click", function(){
-    var open = !pop.hidden;
-    pop.hidden = open;
-    pill.setAttribute("aria-expanded", open ? "false" : "true");
-  });
-  document.addEventListener("click", function(e){
-    if(!pop.hidden && !document.getElementById("quotaBox").contains(e.target)){
-      pop.hidden = true;
-      pill.setAttribute("aria-expanded", "false");
-    }
-  });
-})();
+/* R6 P1.6: dead quota-pill renderer removed (quota lives in menu sheet) */
 
 /* ---------- LIVE datacenter rendering ---------- */
 var LIVE_KIND = {fresh_explosion:"انفجار تازه", velocity_spike:"جهش سرعت", outlier:"ویدیوی ترکیده", patrol_find:"انفجار تازه", repeat_breakout:"انفجار تکراری", accelerating:"شتاب‌گرفته", zero_to_one:" انفجار ۰ به ۱", all_hits_channel:" کل‌کانال‌ترکیده", sustained_winner:"پایدار و موفق"};
@@ -871,7 +857,7 @@ function renderLive(){
     if(list.length <= 6){ btn.style.display = "none"; }
     else{
       btn.style.display = "";
-      btn.textContent = "مشاهده همه‌ی تازه‌ها (" + faNum(list.length) + ")";
+      btn.textContent = "مشاهده همه‌ی تازه‌ها — " + faNum(list.length - 6) + " تای دیگر"; /* R6 P0.1 remainder */
       btn.setAttribute("aria-expanded","false");
     }
   }
@@ -885,7 +871,7 @@ function renderLive(){
       var expanded = sec.classList.toggle("expanded");
       btn.setAttribute("aria-expanded", expanded ? "true" : "false");
       var total = sec.querySelectorAll(".live-card").length;
-      btn.textContent = expanded ? "بستن — فقط تازه‌ترین‌ها" : ("مشاهده همه‌ی تازه‌ها (" + faNum(total) + ")");
+      btn.textContent = expanded ? "بستن — فقط تازه‌ترین‌ها" : ("مشاهده همه‌ی تازه‌ها — " + faNum(Math.max(0, total - 6)) + " تای دیگر"); /* R6 P0.1 */
     });
   }
 })();
@@ -1641,8 +1627,8 @@ function renderSaved(){
     }).join("");
     var meta = [];
     if(it.channel) meta.push(esc(it.channel));
-    if(it.views != null) meta.push(faNum(fmt(it.views)) + " بازدید");
-    if(it.mult != null) meta.push(faNum(it.mult) + "× ضریب انفجار");
+    if("views" in it && it.views !== undefined) meta.push((typeof it.views === "number" && isFinite(it.views) ? faNum(fmt(it.views)) : "—") + " بازدید"); /* R6 P0.2 non-numeric renders «—», never NaN */
+    if(it.mult != null) meta.push((typeof it.mult === "number" && isFinite(it.mult) ? faNum(it.mult) : "—") + "× ضریب انفجار"); /* R6 P0.2 */
     return '<article class="saved-item">'
       + '<img src="https://i.ytimg.com/vi/' + it.id + '/mqdefault.jpg" alt="تامبنیل: ' + esc(it.title) + '" loading="lazy" data-open="' + it.id + '" onerror="this.style.visibility=\'hidden\'" />'
       + '<div class="s-body"><p class="s-title" data-open="' + it.id + '">' + esc(it.title) + '</p>'
@@ -1662,10 +1648,20 @@ document.getElementById("folderBar").addEventListener("click", function(e){
   activeFolder = b.getAttribute("data-folder");
   renderSaved(); haptic();
 });
+function normFolderName(name){
+  /* R6 P1.3: tatweel/ZWNJ/space variants and «همه‌ی» cannot shadow «همه» */
+  return String(name || "").trim().toLowerCase()
+    .replace(/[\u0640\u200c\u200f\u200e\s]/g, "")
+    .replace(/ي/g, "ی").replace(/ك/g, "ک");
+}
+function isReservedFolderName(name){
+  var n = normFolderName(name);
+  return n === "همه" || n === "همهی";
+}
 function folderNameTaken(name, exceptId){
-  /* R5 P1.4: «همه» is the pseudo-folder — reserved on create+rename */
-  if(name.trim().replace(/[\u200c\s]/g, "") === "همه") return true;
-  return swipe.folders.some(function(f){ return f.id !== exceptId && f.name.trim().toLowerCase() === name.trim().toLowerCase(); });
+  /* R5 P1.4 + R6 P1.3: «همه» is the pseudo-folder — reserved on create+rename */
+  if(isReservedFolderName(name)) return true;
+  return swipe.folders.some(function(f){ return f.id !== exceptId && normFolderName(f.name) === normFolderName(name); });
 }
 document.getElementById("addFolderBtn").addEventListener("click", function(){
   var inp = document.getElementById("newFolderInput");
@@ -1673,7 +1669,7 @@ document.getElementById("addFolderBtn").addEventListener("click", function(){
   if(!name){ toast("اول اسم پوشه رو بنویس"); return; }
   if(name.length > 24){ toast("اسم پوشه حداکثر ۲۴ حرف باشد — کوتاه‌ترش کن"); return; }
   var id = "f_" + Date.now();
-  if(folderNameTaken(name)){ toast(name.trim().replace(/[\u200c\s]/g, "") === "همه" ? "«همه» اسم پوشه‌ی همه‌ی ایده‌هاست — اسم دیگری انتخاب کن" : "پوشه‌ای با این اسم هست — اسم دیگری انتخاب کن"); return; }
+  if(folderNameTaken(name)){ toast(isReservedFolderName(name) ? "«همه» اسم پوشه‌ی همه‌ی ایده‌هاست — اسم دیگری انتخاب کن" : "پوشه‌ای با این اسم هست — اسم دیگری انتخاب کن"); return; }
   swipe.folders.push({ id:id, name:name });
   inp.value = ""; activeFolder = id;
   persistSwipe(); renderSaved(); toast("پوشه ساخته شد ✓"); haptic();
@@ -1682,7 +1678,8 @@ document.getElementById("renameFolderBtn").addEventListener("click", function(){
   var name = document.getElementById("renameFolderInput").value.trim();
   if(!name){ toast("اسم تازه خالیه"); return; }
   if(name.length > 24){ toast("اسم پوشه حداکثر ۲۴ حرف باشد — کوتاه‌ترش کن"); return; }
-  if(folderNameTaken(name, activeFolder)){ toast(name.trim().replace(/[\u200c\s]/g, "") === "همه" ? "«همه» اسم پوشه‌ی همه‌ی ایده‌هاست — اسم دیگری انتخاب کن" : "پوشه‌ای با این اسم هست — اسم دیگری انتخاب کن"); return; }
+  if(folderNameTaken(name, activeFolder)){ toast(isReservedFolderName(name) ? "«همه» اسم پوشه‌ی همه‌ی ایده‌هاست — اسم دیگری انتخاب کن" : "پوشه‌ای با این اسم هست — اسم دیگری انتخاب کن"); return; }
+  disarmDeletes(); /* R6 P1.3: rename is an intervening action — disarm folder delete */
   swipe.folders.forEach(function(f){ if(f.id === activeFolder) f.name = name; });
   persistSwipe(); renderSaved(); toast("نام پوشه عوض شد ✓");
 });
@@ -1752,17 +1749,44 @@ document.getElementById("importFile").addEventListener("change", function(e){
     try{
       var data = JSON.parse(reader.result);
       if(!data || !Array.isArray(data.folders) || !Array.isArray(data.items) || !data.folders.length) throw new Error("bad");
-      data.items = data.items.filter(function(it){ return it && typeof it.id === "string" && typeof it.title === "string"; });
-      data.folders = data.folders.filter(function(f){ return f && typeof f.name === "string"; }).map(function(f, i){
-        var nm = f.name.trim().replace(/[\u200c\s]/g, "") === "همه" ? "همه‌ی واردشده" : f.name; /* R5 P1.4 */
-        return { id: "f_imp_" + i + "_" + Date.now(), name: nm };
+      /* R6 P0.2 import hardening: dedupe folders (normalized name, merged)
+         and items (by id); invalid entries skipped AND counted in the
+         toast; folder placement preserved when the export carries it;
+         non-numeric views/mult render «—», never NaN */
+      var skipped = 0, dupItems = 0, mergedFolders = 0, placed = 0, unplaced = 0;
+      var folderByOldId = {}, folderByNorm = {}, folders = [];
+      data.folders.forEach(function(f){
+        if(!f || typeof f.name !== "string" || !f.name.trim()){ skipped++; return; }
+        var nm = isReservedFolderName(f.name) ? "همه‌ی واردشده" : f.name.trim(); /* R5 P1.4 + R6 P1.3 */
+        var norm = normFolderName(nm);
+        if(folderByNorm[norm]){ mergedFolders++; if(typeof f.id === "string") folderByOldId[f.id] = folderByNorm[norm].id; return; }
+        var nf = { id: "f_imp_" + folders.length + "_" + Date.now(), name: nm };
+        folders.push(nf); folderByNorm[norm] = nf;
+        if(typeof f.id === "string") folderByOldId[f.id] = nf.id;
       });
-      if(!data.folders.length) throw new Error("bad");
-      data.items.forEach(function(it){ it.key = typeof it.key === "string" ? it.key : "v:" + it.id; it.folder = data.folders[0].id; });
-      if(!window.confirm) {}
-      swipe = data; activeFolder = "all";
+      if(!folders.length) throw new Error("bad");
+      var seenIds = {}, items = [];
+      data.items.forEach(function(it){
+        if(!it || typeof it.id !== "string" || !it.id || typeof it.title !== "string"){ skipped++; return; }
+        it.key = typeof it.key === "string" && it.key ? it.key : "v:" + it.id;
+        if(seenIds[it.id] || seenIds[it.key]){ dupItems++; return; } /* dedupe by id AND key */
+        seenIds[it.id] = 1; seenIds[it.key] = 1;
+        if(typeof it.folder === "string" && folderByOldId[it.folder]){ it.folder = folderByOldId[it.folder]; placed++; }
+        else { it.folder = folders[0].id; unplaced++; }
+        ["views", "subs", "mult", "vps"].forEach(function(k){
+          if(it[k] != null && !(typeof it[k] === "number" && isFinite(it[k]) && it[k] >= 0)) it[k] = null;
+        });
+        items.push(it);
+      });
+      swipe = { folders: folders, items: items }; activeFolder = "all";
       persistSwipe(); renderSaved(); syncSaveButtons();
-      toast("ایده‌ها وارد شدن ✓");
+      var notes = [];
+      if(mergedFolders) notes.push(faNum(mergedFolders) + " پوشه‌ی تکراری یکی شد");
+      if(dupItems) notes.push(faNum(dupItems) + " ایده‌ی تکراری حذف شد");
+      if(skipped) notes.push(faNum(skipped) + " مورد نامعتبر رد شد");
+      if(unplaced && !placed) notes.push("همه در پوشه‌ی اول («" + folders[0].name + "») نشستند");
+      else if(unplaced) notes.push(faNum(unplaced) + " ایده بدون پوشه در پوشه‌ی اول نشست");
+      toast("ایده‌ها وارد شدن ✓" + (notes.length ? " — " + notes.join(" • ") : ""));
     }catch(err){ toast("این فایل درست نیست "); }
     e.target.value = "";
   };
@@ -2243,10 +2267,15 @@ document.getElementById("chAgeInput").addEventListener("input", function(e){
   syncChControls(); renderChannels();
 });
 document.getElementById("chSpdInput").addEventListener("input", function(e){
-  var _n = parseInt(e.target.value, 10);
-  if(_n < 0){ e.target.value = ""; chState.minSpd = 0; } /* R5 P1.3 negative cleared, not left sitting */
-  else chState.minSpd = Math.max(0, _n || 0);
+  /* R6 P1.5: Number() so 1e9 means 1000000000, never parseInt's silent 1;
+     on change the input is rewritten to the effective value (below) */
+  var _n = Number(e.target.value);
+  if(e.target.value !== "" && isFinite(_n) && _n < 0){ e.target.value = ""; chState.minSpd = 0; } /* R5 P1.3 */
+  else chState.minSpd = isFinite(_n) ? Math.max(0, Math.floor(_n)) : 0;
   renderChannels();
+});
+document.getElementById("chSpdInput").addEventListener("change", function(e){
+  e.target.value = chState.minSpd ? chState.minSpd : ""; /* R6 P1.5 input = effective */
 });
 document.getElementById("chRepSel").addEventListener("change", function(e){
   chState.minRep = parseInt(e.target.value, 10) || 0; renderChannels();
@@ -2817,11 +2846,10 @@ syncSaveButtons();
   function visibleCount(f){
     if(f==="all_hits") return (D.CHANNEL_INDEX||[]).filter(function(r){return r.all_hits;}).length;
     if(f==="all"){
-      /* P0.2 count=visible in every state, incl. after expand */
-      var sec=document.getElementById("liveSection");
-      var expanded=sec&&sec.classList.contains("expanded");
-      return document.querySelectorAll(expanded?"#liveGrid .live-card":"#liveGrid .live-card:not(.extra)").length
-        + document.querySelectorAll("#radarGrid .live-card, #radarAlerts .live-card").length;
+      /* R6 P0.1: one denominator — همه = whole filter universe incl.
+         collapsed .extra cards; the expand button states the remainder,
+         so no subset pill can exceed همه and expanding changes no count */
+      return allCards().length;
     }
     return allCards().filter(function(c){ return pass(cardMeta(c),f,c); }).length;
   }
@@ -2928,7 +2956,7 @@ syncSaveButtons();
       if(btn && document.querySelectorAll("#liveGrid .live-card").length>6){
         btn.style.display="";
         btn.setAttribute("aria-expanded","false");
-        btn.textContent="مشاهده همه‌ی تازه‌ها ("+fa(document.querySelectorAll("#liveGrid .live-card").length)+")";
+        btn.textContent="مشاهده همه‌ی تازه‌ها — "+fa(Math.max(0, document.querySelectorAll("#liveGrid .live-card").length - 6))+" تای دیگر"; /* R6 P0.1 */
       }
       note.hidden=true; note.textContent="";
       fixGridHoles();

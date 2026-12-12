@@ -64,8 +64,12 @@ function faNum(s){
 }
 function bdi(s){ return '<bdi>' + esc(s) + '</bdi>'; }
 function faText(s){
-  var t = esc(s);
-  t = t.replace(/\d+\s?(?:BC|AD|BCE|CE)(?:\s?[\u2013\u2014-]\s?\d+\s?(?:BC|AD|BCE|CE))?/g, function(m){ return '<bdi dir="ltr">' + m + '</bdi>'; });
+  var t = esc(s), keep = [];
+  t = t.replace(/\d+\s?(?:BC|AD|BCE|CE)(?:\s?[\u2013\u2014-]\s?\d+\s?(?:BC|AD|BCE|CE))?/g, function(m){ keep.push('<bdi dir="ltr">' + m + '</bdi>'); return "\u0001" + (keep.length - 1) + "\u0002"; });
+  /* R5 P2.10: niche why-text numerals render Persian; data untouched */
+  t = t.replace(/(\d),(\d)/g, "$1\u066c$2").replace(/(\d)\.(\d)/g, "$1\u066b$2");
+  t = faNum(t);
+  t = t.replace(/\u0001(\d+)\u0002/g, function(m, i){ return keep[+i]; });
   t = t.replace(/\bnon-AI\b/g, '<bdi dir="ltr">non-AI</bdi>');
   return t;
 }
@@ -144,7 +148,7 @@ function multPill(m){
 function vphPill(v){
   if(!v||!(v>0)) return "";
   var n=v>=1e6?(Math.round(v/1e5)/10)+"M":(v>=1e3?(Math.round(v/100)/10)+"K":String(Math.round(v)));
-  return '<span class="vph-pill" dir="ltr" title="بازدید در ساعت">'+String(n).replace(/\.0(?=[KM]$)/,"")+' VPH</span>';
+  return '<span class="vph-pill" dir="ltr" title="بازدید در ساعت">'+faNum(String(n).replace(/\.0(?=[KM]$)/,""))+' VPH</span>'; /* R5 P2.10 Persian numerals */
 }
 function bookmarkBtn(id){
   return '<button class="save-btn bookmark-btn" type="button" data-save="' + esc(id)
@@ -650,6 +654,12 @@ document.getElementById("ageInput").addEventListener("input", function(e){
     state.youngAge = false; state.youngActive = state.youngViews;
     document.getElementById("ageValLabel").textContent = "—"; render(); return;
   }
+  if(n > 365){
+    /* R5 P1.3: above the clamp ceiling the filter would be a no-op;
+       never announce it as active — age dimension off, like <=0 */
+    state.youngAge = false; state.youngActive = state.youngViews;
+    document.getElementById("ageValLabel").textContent = "—"; render(); return;
+  }
   state.maxAgeDays = clampAge(n); activateYoung("age");
 });
 document.getElementById("ageInput").addEventListener("change", function(){ syncYoungControls(); });
@@ -664,6 +674,7 @@ document.getElementById("viewsInput").addEventListener("input", function(e){
     render(); return;
   }
   state.minViews = Math.min(1000000000, n);
+  if(n > 1000000000) e.target.value = state.minViews; /* R5 P1.3 input = effective */
   state.youngViews = true; state.youngActive = true;
   document.getElementById("viewsValLabel").textContent = faNum(fmtFull(state.minViews)) + " بازدید";
   var chips = document.querySelectorAll("[data-views]");
@@ -1025,6 +1036,7 @@ function syncBackButton(){
   }catch(e){}
 }
 function setView(name, fromHash){
+  if(typeof disarmDeletes === "function" && typeof _delArm !== "undefined" && _delArm) disarmDeletes(); /* R5 P0.1 */
   currentView = name;
   if(!fromHash){ try{ history.pushState(null, "", "#" + name); }catch(e){} }
   var _t = document.getElementById("toast"); if(_t) _t.classList.remove("show");
@@ -1123,7 +1135,7 @@ function renderCompetitors(){
       var dstr = v.published_at ? v.published_at.slice(0,10) : "";
       var mult = v.multiple_vs_median != null ? v.multiple_vs_median : null;
       return '<div class="lrow" data-open="' + v.video_id + '" role="button" tabindex="0" title="' + esc(v.title) + '" aria-label="تماشا در یوتیوب: ' + esc(v.title) + '">'
-        + '<img src="https://i.ytimg.com/vi/' + v.video_id + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'" />'
+        + '<img src="https://i.ytimg.com/vi/' + v.video_id + '/mqdefault.jpg" alt="تامبنیل: ' + esc(v.title) + '" loading="lazy" onerror="this.style.visibility=\'hidden\'" />'
         + '<span class="lt ltr">' + esc(v.title) + '<span class="lv">' + viewsLine(v.views, dstr) + (v.velocity_vph > 0 ? ' • ' + faNum(fmt(v.velocity_vph)) + ' بازدید/ساعت' : '') + '</span></span>'
         + multPill(mult) + '</div>';
     }).join("");
@@ -1138,11 +1150,11 @@ function renderCompetitors(){
     }
     var best = ranked[0];
     html += '<article class="comp-card" data-cid="' + esc(c.channel_id || "") + '">'
-      + '<div class="comp-head">' + (c.avatar_url ? '<img class="mycomp-ava" src="' + esc(c.avatar_url) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" />' : '')
+      + '<div class="comp-head">' + (c.avatar_url ? '<img class="mycomp-ava" src="' + esc(c.avatar_url) + '" alt="آواتار کانال ' + esc(c.channel_title) + '" loading="lazy" onerror="this.style.display=\'none\'" />' : '')
       + '<div><h3 class="comp-name ltr">' + esc(c.channel_title) + '</h3><p class="mycomp-handle">' + esc(c.handle || "") + '</p></div>'
       + '<span class="faceless">بدون چهره</span>' + aiChip(c) + '</div>'
       + '<p class="chan-sub">' + faNum(fmt(subsOf(c) != null ? subsOf(c) : c.subs)) + ' مشترک • ' + faNum(Math.round(c.subs_per_day)) + ' ساب/روز • عمر ' + ageLabel(c.age_days) + ' • میانه ' + faNum(fmt(c.median_views_last20)) + '</p>'
-      + (best ? '<div class="lrow" data-open="' + best.video_id + '" role="button" tabindex="0"><img src="https://i.ytimg.com/vi/' + best.video_id + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'" /><span class="lt ltr">' + esc(best.title) + '<span class="lv">' + viewsLine(best.views, best.published_at ? best.published_at.slice(0,10) : "") + '</span></span>' + multPill(best.multiple_vs_median) + '</div>' : '')
+      + (best ? '<div class="lrow" data-open="' + best.video_id + '" role="button" tabindex="0"><img src="https://i.ytimg.com/vi/' + best.video_id + '/mqdefault.jpg" alt="تامبنیل: ' + esc(best.title) + '" loading="lazy" onerror="this.style.visibility=\'hidden\'" /><span class="lt ltr">' + esc(best.title) + '<span class="lv">' + viewsLine(best.views, best.published_at ? best.published_at.slice(0,10) : "") + '</span></span>' + multPill(best.multiple_vs_median) + '</div>' : '')
       + '<details class="why"><summary>تحلیل و ویدیوهای ردیابی‌شده (' + faNum(ranked.length) + ')</summary>'
       + '<div class="comp-stats">'
       + (c.explosion_score != null ? '<span class="stat">نمره‌ی انفجار: <b>' + faNum(c.explosion_score) + '</b></span>' : '')
@@ -1170,7 +1182,7 @@ function myCompFreshVideos(c){
 function myCompVideoRow(v){
   var mult = v.multiple != null ? v.multiple : null;
   return '<div class="lrow mycomp-vid" data-open="' + v.video_id + '" role="button" tabindex="0" title="' + esc(v.title) + '" aria-label="تماشا در یوتیوب: ' + esc(v.title) + '">'
-    + '<img src="https://i.ytimg.com/vi/' + v.video_id + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'" />'
+    + '<img src="https://i.ytimg.com/vi/' + v.video_id + '/mqdefault.jpg" alt="تامبنیل: ' + esc(v.title) + '" loading="lazy" onerror="this.style.visibility=\'hidden\'" />'
     + '<span class="lt ltr">' + esc(v.title)
     + '<span class="lv">' + faNum(fmt(v.views)) + ' بازدید • ' + myCompAgeLabel(v.age_days) + ' • ' + (v.is_short ? 'شورت' : 'بلند')
     + (v.velocity_vph > 0 ? ' • ' + faNum(fmt(v.velocity_vph)) + ' بازدید/ساعت' : '') + '</span></span>'
@@ -1254,7 +1266,7 @@ function renderMyCompetitors(){
     var best = c.best_recent;
     var bestHTML = (best && best.age_days != null && best.age_days <= 90)
       ? '<div class="lrow" data-open="' + best.video_id + '" role="button" tabindex="0" aria-label="تماشا در یوتیوب: ' + esc(best.title) + '">'
-        + '<img src="https://i.ytimg.com/vi/' + best.video_id + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'" />'
+        + '<img src="https://i.ytimg.com/vi/' + best.video_id + '/mqdefault.jpg" alt="تامبنیل: ' + esc(best.title) + '" loading="lazy" onerror="this.style.visibility=\'hidden\'" />'
         + '<span class="lt ltr">' + esc(best.title) + '<span class="lv">بهترین ۳ ماه اخیر • ' + faNum(fmt(best.views)) + ' بازدید • ' + myCompAgeLabel(best.age_days) + '</span></span>'
         + multPill(best.multiple) + '</div>'
       : '';
@@ -1287,7 +1299,7 @@ function renderMyCompetitors(){
       + '</div>'
       + growthHTML
       + (c.analysis_fa ? '<p class="mycomp-analysis">' + esc(c.analysis_fa) + '</p>' : '')
-      + (lu ? '<p class="mycomp-sec">آخرین آپلود</p><div class="lrow" data-open="' + lu.video_id + '" role="button" tabindex="0"><img src="https://i.ytimg.com/vi/' + lu.video_id + '/mqdefault.jpg" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'" /><span class="lt ltr">' + esc(lu.title) + '<span class="lv">' + faNum(fmt(lu.views)) + ' بازدید • ' + myCompAgeLabel(lu.age_days) + '</span></span></div>' : '')
+      + (lu ? '<p class="mycomp-sec">آخرین آپلود</p><div class="lrow" data-open="' + lu.video_id + '" role="button" tabindex="0"><img src="https://i.ytimg.com/vi/' + lu.video_id + '/mqdefault.jpg" alt="تامبنیل: ' + esc(lu.title) + '" loading="lazy" onerror="this.style.visibility=\'hidden\'" /><span class="lt ltr">' + esc(lu.title) + '<span class="lv">' + faNum(fmt(lu.views)) + ' بازدید • ' + myCompAgeLabel(lu.age_days) + '</span></span></div>' : '')
       + patterns + ideas
       + '<p class="spark-note">' + faNum(fresh.length) + ' ویدیوی زیر ۳ ماه از ' + faNum((c.recent_videos || []).length) + ' ویدیوی اخیر'
       + (hidden > 0 ? ' (' + faNum(hidden) + ' قدیمی‌تر پنهان شد)' : '') + '</p>'
@@ -1299,15 +1311,29 @@ function renderMyCompetitors(){
 /* ---------- افزودن رقیب: لینک/هندل → دستور بات → تحلیل روزانه ---------- */
 var pendingCompetitors = [];
 function parseCompetitorInput(raw){
+  /* R5 P2.9: a handle is never silently truncated/mangled — over-long or
+     dirty input is rejected with the reason, not queued as another handle */
   var s = (raw || "").trim();
   if(!s) return null;
-  var m = s.match(/@([A-Za-z0-9._-]{3,30})/);
-  if(m) return "@" + m[1];
+  function handleOf(tok){
+    if(tok.length > 30) return { error: "هندل یوتیوب حداکثر ۳۰ حرف است و این یکی " + faNum(tok.length) + " حرف دارد — کوتاه‌شده‌اش را صف نکردم؛ هندل درست را از یوتیوب کپی کن." };
+    if(tok.length < 3) return { error: "هندل یوتیوب حداقل ۳ حرف است — این یکی کوتاه‌تر از آن است." };
+    return { handle: "@" + tok };
+  }
+  var m = s.match(/@([^\s\/?&#]+)/);
+  if(m){
+    if(!/^[A-Za-z0-9._-]+$/.test(m[1])) return { error: "در هندل نویسه‌ی نامعتبر هست — فقط حرف و عدد و نقطه و زیرخط و خط تیره مجاز است؛ چیزی صف نشد." };
+    if(/\s/.test(s.replace(/^https?:\/\/\S+$/, ""))) return { error: "بعد از هندل متن اضافه هست — فقط خود هندل یا لینک کانال را بفرست؛ چیزی صف نشد." };
+    return handleOf(m[1]);
+  }
   m = s.match(/(UC[A-Za-z0-9_-]{20,})/);
-  if(m) return m[1];
-  m = s.match(/youtube\.com\/(?:c|user)\/([A-Za-z0-9._-]+)/i);
-  if(m) return "@" + m[1];
-  if(/^[A-Za-z0-9._-]{3,30}$/.test(s)) return "@" + s;
+  if(m) return { handle: m[1] };
+  m = s.match(/youtube\.com\/(?:c|user)\/([^\s\/?&#]+)/i);
+  if(m){
+    if(!/^[A-Za-z0-9._-]+$/.test(m[1])) return { error: "در اسم کانالِ لینک نویسه‌ی نامعتبر هست؛ چیزی صف نشد." };
+    return handleOf(m[1]);
+  }
+  if(/^[A-Za-z0-9._-]+$/.test(s)) return handleOf(s);
   return null;
 }
 function renderPendingCompetitors(){
@@ -1326,16 +1352,38 @@ function renderPendingCompetitors(){
     e.preventDefault();
     var input = document.getElementById("addCompInput");
     var result = document.getElementById("addCompResult");
-    var handle = parseCompetitorInput(input.value);
+    var parsed = parseCompetitorInput(input.value);
+    var handle = parsed && parsed.handle;
+    if(parsed && parsed.error){
+      result.hidden = false;
+      result.classList.add("comp-err");
+      result.textContent = " " + parsed.error;
+      return;
+    }
     if(!handle){
       result.hidden = false;
       result.classList.add("comp-err");
       result.innerHTML = " این لینک یا هندل خوانا نیست — لینک کانال را از یوتیوب کپی کن (مثل <span dir=\"ltr\">youtube.com/@channel</span>) یا فقط هندلش را بنویس (مثل <span dir=\"ltr\">@channel</span>).";
       return;
     }
-    var existing = ((typeof MY_COMPETITORS !== "undefined" && MY_COMPETITORS.competitors) || [])
-      .some(function(c){ return (c.handle || "").toLowerCase() === handle.toLowerCase() || c.channel_id === handle; });
-    if(existing){
+    var existingC = ((typeof MY_COMPETITORS !== "undefined" && MY_COMPETITORS.competitors) || [])
+      .filter(function(c){ return (c.handle || "").toLowerCase() === handle.toLowerCase() || c.channel_id === handle; })[0];
+    if(existingC){
+      /* R5 P0.2: a competitor the user removed (hiddenSeeded) comes back
+         on re-add; never claim a card exists while it is hidden */
+      var hs0 = [];
+      try{ hs0 = JSON.parse(localStorage.getItem("hiddenSeededCompetitors") || "[]"); }catch(err){}
+      if(hs0.indexOf(existingC.channel_id) !== -1){
+        hs0 = hs0.filter(function(x){ return x !== existingC.channel_id; });
+        try{ localStorage.setItem("hiddenSeededCompetitors", JSON.stringify(hs0)); }catch(err){}
+        renderMyCompetitors();
+        result.hidden = false;
+        result.classList.remove("comp-err");
+        result.innerHTML = " <span dir=\"ltr\"><b>" + esc(handle) + "</b></span> برگشت به «رقیب‌های من» — کارتش پایین همین بخش دوباره هست و هر روز تحلیل می‌شود.";
+        input.value = "";
+        haptic();
+        return;
+      }
       result.hidden = false;
       result.classList.remove("comp-err");
       result.innerHTML = " <span dir=\"ltr\"><b>" + esc(handle) + "</b></span> همین حالا توی «رقیب‌های من» هست و هر روز تحلیل می‌شود — کارت کاملش پایین همین بخش است.";
@@ -1570,7 +1618,12 @@ function renderSaved(){
   if(activeF){
     manage.style.display = "flex";
     document.getElementById("renameFolderInput").value = activeF.name;
-    document.getElementById("deleteFolderBtn").style.display = swipe.folders.length > 1 ? "" : "none";
+    var _dfb = document.getElementById("deleteFolderBtn");
+    _dfb.style.display = swipe.folders.length > 1 ? "" : "none";
+    /* R5 P0.1: label/class always mirror THIS folder's arm state */
+    var _armed = typeof _delArm !== "undefined" && _delArm && _delArm["folder:" + activeFolder];
+    _dfb.textContent = _armed ? "مطمئنی؟ دوباره بزن" : "حذف پوشه";
+    _dfb.classList.toggle("armed", !!_armed);
   } else manage.style.display = "none";
   /* items */
   var items = swipe.items.filter(function(x){ return activeFolder === "all" || x.folder === activeFolder; });
@@ -1605,17 +1658,22 @@ function renderSaved(){
 document.getElementById("folderBar").addEventListener("click", function(e){
   var b = e.target.closest ? e.target.closest("[data-folder]") : null;
   if(!b) return;
+  disarmDeletes(); /* R5 P0.1: switching folder disarms every delete */
   activeFolder = b.getAttribute("data-folder");
   renderSaved(); haptic();
 });
-function folderNameTaken(name, exceptId){ return swipe.folders.some(function(f){ return f.id !== exceptId && f.name.trim().toLowerCase() === name.trim().toLowerCase(); }); }
+function folderNameTaken(name, exceptId){
+  /* R5 P1.4: «همه» is the pseudo-folder — reserved on create+rename */
+  if(name.trim().replace(/[\u200c\s]/g, "") === "همه") return true;
+  return swipe.folders.some(function(f){ return f.id !== exceptId && f.name.trim().toLowerCase() === name.trim().toLowerCase(); });
+}
 document.getElementById("addFolderBtn").addEventListener("click", function(){
   var inp = document.getElementById("newFolderInput");
   var name = inp.value.trim();
   if(!name){ toast("اول اسم پوشه رو بنویس"); return; }
   if(name.length > 24){ toast("اسم پوشه حداکثر ۲۴ حرف باشد — کوتاه‌ترش کن"); return; }
   var id = "f_" + Date.now();
-  if(folderNameTaken(name)){ toast("پوشه‌ای با این اسم هست — اسم دیگری انتخاب کن"); return; }
+  if(folderNameTaken(name)){ toast(name.trim().replace(/[\u200c\s]/g, "") === "همه" ? "«همه» اسم پوشه‌ی همه‌ی ایده‌هاست — اسم دیگری انتخاب کن" : "پوشه‌ای با این اسم هست — اسم دیگری انتخاب کن"); return; }
   swipe.folders.push({ id:id, name:name });
   inp.value = ""; activeFolder = id;
   persistSwipe(); renderSaved(); toast("پوشه ساخته شد ✓"); haptic();
@@ -1624,7 +1682,7 @@ document.getElementById("renameFolderBtn").addEventListener("click", function(){
   var name = document.getElementById("renameFolderInput").value.trim();
   if(!name){ toast("اسم تازه خالیه"); return; }
   if(name.length > 24){ toast("اسم پوشه حداکثر ۲۴ حرف باشد — کوتاه‌ترش کن"); return; }
-  if(folderNameTaken(name, activeFolder)){ toast("پوشه‌ای با این اسم هست — اسم دیگری انتخاب کن"); return; }
+  if(folderNameTaken(name, activeFolder)){ toast(name.trim().replace(/[\u200c\s]/g, "") === "همه" ? "«همه» اسم پوشه‌ی همه‌ی ایده‌هاست — اسم دیگری انتخاب کن" : "پوشه‌ای با این اسم هست — اسم دیگری انتخاب کن"); return; }
   swipe.folders.forEach(function(f){ if(f.id === activeFolder) f.name = name; });
   persistSwipe(); renderSaved(); toast("نام پوشه عوض شد ✓");
 });
@@ -1638,11 +1696,20 @@ function armDelete(btn, key){
 }
 function disarmDeletes(exceptKey){
   Object.keys(_delArm).forEach(function(k){ if(k !== exceptKey) delete _delArm[k]; });
+  /* R5 P0.1: reset visible armed labels too, not just state */
+  var dfb = document.getElementById("deleteFolderBtn");
+  if(dfb && !(exceptKey && exceptKey.indexOf("folder:") === 0)){ dfb.textContent = "حذف پوشه"; dfb.classList.remove("armed"); }
+  document.querySelectorAll("[data-unsave].armed").forEach(function(b){
+    if(exceptKey !== "item:" + b.getAttribute("data-unsave")){ b.textContent = "حذف"; b.classList.remove("armed"); }
+  });
+  document.querySelectorAll("[data-remove-seeded].armed").forEach(function(b){
+    if(exceptKey !== "seeded:" + b.getAttribute("data-remove-seeded")){ b.textContent = "حذف"; b.classList.remove("armed"); }
+  });
 }
 document.getElementById("deleteFolderBtn").addEventListener("click", function(){
   if(swipe.folders.length <= 1) return;
   var target = defaultFolderId() === activeFolder ? swipe.folders[1].id : defaultFolderId();
-      if(!armDelete(this, "folder")) return;
+      if(!armDelete(this, "folder:" + activeFolder)) return; /* R5 P0.1 per-folder arm */
     swipe.items.forEach(function(x){ if(x.folder === activeFolder) x.folder = target; });
   swipe.folders = swipe.folders.filter(function(f){ return f.id !== activeFolder; });
   activeFolder = "all";
@@ -1687,7 +1754,8 @@ document.getElementById("importFile").addEventListener("change", function(e){
       if(!data || !Array.isArray(data.folders) || !Array.isArray(data.items) || !data.folders.length) throw new Error("bad");
       data.items = data.items.filter(function(it){ return it && typeof it.id === "string" && typeof it.title === "string"; });
       data.folders = data.folders.filter(function(f){ return f && typeof f.name === "string"; }).map(function(f, i){
-        return { id: "f_imp_" + i + "_" + Date.now(), name: f.name };
+        var nm = f.name.trim().replace(/[\u200c\s]/g, "") === "همه" ? "همه‌ی واردشده" : f.name; /* R5 P1.4 */
+        return { id: "f_imp_" + i + "_" + Date.now(), name: nm };
       });
       if(!data.folders.length) throw new Error("bad");
       data.items.forEach(function(it){ it.key = typeof it.key === "string" ? it.key : "v:" + it.id; it.folder = data.folders[0].id; });
@@ -2022,6 +2090,32 @@ function renderChannels(){
   });
   document.getElementById("chanList").innerHTML = list.map(function(c, i){ return chanCardHTML(c, false, i + 1); }).join("");
   document.getElementById("chanEmpty").style.display = list.length ? "none" : "block";
+  if(!list.length){
+    /* R5 P1.3: name the filter(s) actually causing the empty state —
+       a filter is a cause if relaxing it alone brings channels back */
+    var _pass = function(c, skip){
+      if(skip !== "faceless" && chState.facelessOnly && c.faceless !== true) return false;
+      if(skip !== "age" && c.age > chState.maxAge) return false;
+      if(skip !== "spd" && c.spd < chState.minSpd) return false;
+      if(skip !== "rep" && c.rep < chState.minRep) return false;
+      return true;
+    };
+    var _names = { faceless: "«فقط بدون چهره»", age: "حداکثر سن " + faNum(chState.maxAge) + " روز",
+      spd: "حداقل " + faNum(chState.minSpd) + " ساب در روز", rep: "تکرار انفجار حداقل " + faNum(chState.minRep) };
+    var _active = [];
+    if(chState.facelessOnly) _active.push("faceless");
+    if(chState.maxAge < 1000) _active.push("age");
+    if(chState.minSpd > 0) _active.push("spd");
+    if(chState.minRep > 0) _active.push("rep");
+    var _causes = _active.filter(function(k){
+      return CHANNELS.truly.some(function(c){ return _pass(c, k); });
+    });
+    var _shown = (_causes.length ? _causes : _active).map(function(k){ return _names[k]; });
+    document.getElementById("chanEmpty").innerHTML = emptyState('filter', 'با این فیلترها کانالی نیست',
+      _shown.length ? ("علت خالی بودن: فیلتر " + _shown.join(" و ") + " — همان را شل کن یا همه‌ی فیلترها را حذف کن.")
+        : "با این فیلترها کانال ترکیده‌ای نیست — فیلترها را حذف کن تا همه بیایند.",
+      'حذف فیلترها', 'clear-chan');
+  }
 
   var sustFiltered = CHANNELS.sustained.filter(function(c){
     if(chState.facelessOnly && c.faceless !== true) return false;
@@ -2142,10 +2236,17 @@ document.getElementById("chAgeRange").addEventListener("input", function(e){
 });
 document.getElementById("chAgeInput").addEventListener("input", function(e){
   if(e.target.value === "") return;
-  chState.maxAge = Math.min(1000, Math.max(1, parseInt(e.target.value, 10) || 365)); syncChControls(); renderChannels();
+  var _n = parseInt(e.target.value, 10);
+  /* R5 P1.3: negative = no age filter (like ideas), never strictest;
+     1000 = clamp ceiling shown in the input, i.e. effective value */
+  chState.maxAge = _n < 0 ? 1000 : Math.min(1000, Math.max(1, _n || 365));
+  syncChControls(); renderChannels();
 });
 document.getElementById("chSpdInput").addEventListener("input", function(e){
-  chState.minSpd = Math.max(0, parseInt(e.target.value, 10) || 0); renderChannels();
+  var _n = parseInt(e.target.value, 10);
+  if(_n < 0){ e.target.value = ""; chState.minSpd = 0; } /* R5 P1.3 negative cleared, not left sitting */
+  else chState.minSpd = Math.max(0, _n || 0);
+  renderChannels();
 });
 document.getElementById("chRepSel").addEventListener("change", function(e){
   chState.minRep = parseInt(e.target.value, 10) || 0; renderChannels();
@@ -2253,11 +2354,11 @@ function nicheCardHTML(n, rank){
     + (entryOf(n.cid) >= 0 ? '<span class="entry-chip">شاخص ورود ' + faNum(String(entryOf(n.cid)).replace(".", "٫")) + '</span>' : '')
     + timChipsHTML(n.cid) + '</div>'
     + (n.description_fa ? '<p>' + faText(n.description_fa) + '</p>' : '')
-    + (n.channels_rejected_reason ? '<p class="verdict-note">در رتبه‌بندی کانال‌ها رد شده: ' + esc(n.channels_rejected_reason) + '</p>' : '')
-    + (n.gta_gate_fa ? '<p class="verdict-note">' + esc(n.gta_gate_fa) + '</p>' : '')
-    + (n.repurposed_note_fa ? '<p class="verdict-note">' + esc(n.repurposed_note_fa) + '</p>' : '')
+    + (n.channels_rejected_reason ? '<p class="verdict-note">در رتبه‌بندی کانال‌ها رد شده: ' + faText(n.channels_rejected_reason) + '</p>' : '')
+    + (n.gta_gate_fa ? '<p class="verdict-note">' + faText(n.gta_gate_fa) + '</p>' : '')
+    + (n.repurposed_note_fa ? '<p class="verdict-note">' + faText(n.repurposed_note_fa) + '</p>' : '')
     + (n.ai_labeled && n.ai_note_fa ? '<p class="ai-note">' + esc(n.ai_note_fa) + '</p>' : '')
-    + (n.added_date ? '<p class="chan-added">افزوده‌شده: ' + esc(n.added_date) + '</p>' : '')
+    + (n.added_date ? '<p class="chan-added">افزوده‌شده: ' + faNum(esc(n.added_date)) + '</p>' /* R5 P2.10 */ : '')
     + '</details>'
     + '<div class="chan-foot"><span class="sheet-hint">برای جزئیات روی کارت بزن</span>'
     + '<button class="pick-btn' + (picked ? ' picked' : '') + '" type="button" data-pick="' + n.cid + '">' + (picked ? 'در انتخاب‌های من' : 'انتخاب برتر') + '</button>'
@@ -2283,7 +2384,13 @@ function moneyCalc(){
   if(freqRaw === "" || isNaN(freq) || freq <= 0){ out.textContent = "تعداد آپلود در ماه باید بزرگ‌تر از صفر باشد."; return; }
   if(rpm <= 0){ out.textContent = "RPM باید بزرگ‌تر از صفر باشد."; return; }
   var monthly = goal / rpm * 1000;
-  out.innerHTML = "بازدید لازم ماهانه: <b>" + faNum(fmt(Math.round(monthly))) + "</b> • به ازای هر ویدیو: <b>" + faNum(fmt(Math.round(monthly / freq))) + "</b> بازدید • بازه‌ی واقع‌بینانه‌ی بازدید تو: چارک اول تا میانه‌ی میانه‌ی کانال‌های هم‌فرمت (نه ۶۰٪ بهترین رقیب)";
+  function moneyFmt(x){
+    if(!(x > 0)) return "۰";
+    if(x < 1) return "کمتر از ۱"; /* R5 P2.1 never ۰ beside a nonzero monthly */
+    if(x < 1000) return faNum(String(Math.round(x * 10) / 10).replace(".", "٫"));
+    return faNum(fmt(Math.round(x)));
+  }
+  out.innerHTML = "بازدید لازم ماهانه: <b>" + moneyFmt(monthly) + "</b> • به ازای هر ویدیو: <b>" + moneyFmt(monthly / freq) + "</b> بازدید • بازه‌ی واقع‌بینانه‌ی بازدید تو: چارک اول تا میانه‌ی میانه‌ی کانال‌های هم‌فرمت (نه ۶۰٪ بهترین رقیب)";
 }
 ["moneyGoal","moneyRpm","moneyFreq"].forEach(function(id){ var el = document.getElementById(id); if(el) el.addEventListener("input", moneyCalc); });
 document.querySelectorAll("[data-rpm]").forEach(function(b){ b.addEventListener("click", function(){ document.getElementById("moneyRpm").value = b.getAttribute("data-rpm"); moneyCalc(); }); });
@@ -2433,16 +2540,18 @@ function renderNiches(){
   }
   var pills = document.getElementById("nichePills");
   if(pills){
-    /* R4 P2.1: pill counts recount under search (count = visible if picked) */
+    /* R5 P1.1: counts describe the CURRENT visible set in every
+       topic+search combo — همه = visible, topic counts sum to visible */
     var q0 = nicheState.q.trim().toLowerCase();
-    var searchSet = NICHES.filter(function(n){
+    var visibleSet = NICHES.filter(function(n){
+      if(nicheState.topic !== "all" && n.topic_fa !== nicheState.topic) return false;
       if(!q0) return true;
       var hay = (n.name + " " + n.topic_fa + " " + n.style_fa + " " + (n.description_fa || "")).toLowerCase();
       return hay.indexOf(q0) !== -1;
     });
-    var counts = { all: searchSet.length };
+    var counts = { all: visibleSet.length };
     NICHES.forEach(function(n){ if(!(n.topic_fa in counts)) counts[n.topic_fa] = 0; });
-    searchSet.forEach(function(n){ counts[n.topic_fa] = (counts[n.topic_fa] || 0) + 1; });
+    visibleSet.forEach(function(n){ counts[n.topic_fa] = (counts[n.topic_fa] || 0) + 1; });
     var ph = '<button class="chip" type="button" data-ntopic="all" aria-pressed="' + (nicheState.topic === "all") + '">همه <span class="chip-count">(' + faNum(counts.all) + ')</span></button>';
     Object.keys(counts).forEach(function(t){
       if(t === "all") return;
@@ -2542,10 +2651,10 @@ function pendingCardHTML(n, rank){
     + '<div class="tagchips-row"><span class="prov-chip">امتیاز موقت ' + faNum(n.score) + '</span>' + aiChip(n) + '</div>'
     + (n.description_fa ? '<p class="chan-desc">' + esc(n.description_fa) + '</p>' : '')
     + '<details class="why"><summary>جزئیات بررسی</summary>'
-    + (n.pending_reason_fa ? '<p class="pend-note">' + esc(n.pending_reason_fa) + '</p>' : '')
+    + (n.pending_reason_fa ? '<p class="pend-note">' + faText(n.pending_reason_fa) + '</p>' : '')
     + (n.faceless_note_fa ? '<p class="verdict-note">' + esc(n.faceless_note_fa) + '</p>' : '')
     + (n.ai_labeled && n.ai_note_fa ? '<p class="ai-note">' + esc(n.ai_note_fa) + '</p>' : '')
-    + (n.added_date ? '<p class="chan-added">افزوده‌شده: ' + esc(n.added_date) + '</p>' : '')
+    + (n.added_date ? '<p class="chan-added">افزوده‌شده: ' + faNum(esc(n.added_date)) + '</p>' /* R5 P2.10 */ : '')
     + '</details>'
     + '<div class="chan-foot"><button class="chan-open" type="button" data-opench="' + n.cid + '">باز کردن کانال</button></div>'
     + '</div></article>';
@@ -2727,7 +2836,7 @@ syncSaveButtons();
     var name = String(r.channel || info.name || "").trim();
     var subs = r.subs != null ? r.subs : info.subs;
     var med = Math.max(r.median_long || 0, r.median_short || 0, r.median_views || 0) || null;
-    var ava = info.avatar ? '<img src="' + esc(info.avatar) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" />'
+    var ava = info.avatar ? '<img src="' + esc(info.avatar) + '" alt="آواتار کانال ' + esc(name) + '" loading="lazy" onerror="this.style.display=\'none\'" />'
       : '<span class="yt-ava-fb">' + esc(name.charAt(0).toUpperCase()) + '</span>';
     var ai = r.ai === true ? '<span class="ai-chip" dir="ltr">AI</span>'
       : (r.ai === false ? '' : '<span class="ai-chip ai-unk">❔ نامشخص</span>');
@@ -2873,7 +2982,9 @@ syncSaveButtons();
     (D.CHANNEL_INDEX||[]).forEach(function(r){
       var info=chanInfo[r.channel_id]||{};
       consider(r.channel_id,r.channel,info.handle,info.avatar,r.subs!=null?r.subs:info.subs,r.ai,
-        (r.all_hits?"کل‌کانال‌ترکیده":(r.zero_to_one?"۰ به ۱":""))+(r.effective_age_days!=null?" • سن مؤثر "+fa(Math.round(r.effective_age_days))+" روز":""));
+        [(r.all_hits?"کل‌کانال‌ترکیده":(r.zero_to_one?"۰ به ۱":"")),
+         (r.effective_age_days!=null?"سن مؤثر "+fa(Math.round(r.effective_age_days))+" روز":"")]
+          .filter(Boolean).join(" • ")); /* R5 P1.5 no dangling separator */
     });
     ((D.CHANNELS||{}).truly||[]).concat((D.CHANNELS||{}).sustained||[]).forEach(function(c){ consider(c.cid,c.name,c.handle,c.avatar,c.subs,c.ai,"کانال ترکیده"); });
     (D.NICHES||[]).forEach(function(n){ var ci2=idx[n.cid]||{}; consider(n.cid,n.name,n.handle,n.avatar_url,ci2.subs!=null?ci2.subs:n.subs,ci2.ai,"نیچ "+(n.topic_fa||"")); });
@@ -2886,18 +2997,24 @@ syncSaveButtons();
     var box=document.getElementById("channelSearchResults");
     if(!input||!box) return;
     var q=input.value.trim();
+    if(q.length===1){ /* R5 P1.5: never a blank area */
+      box.hidden=false;
+      box.innerHTML='<h3 class="radar-subhead">کانال‌ها ('+fa(0)+')</h3>'
+        +'<p class="empty-note">برای جستجوی کانال حداقل ۲ حرف بنویس.</p>';
+      return;
+    }
     if(q.length<2){ box.hidden=true; box.innerHTML=""; return; }
     var allRows=searchChannels(q);
     var rows=searchExpanded?allRows:allRows.slice(0,12);
     box.hidden=false;
     box.innerHTML='<h3 class="radar-subhead">کانال‌ها ('+fa(rows.length)+(allRows.length>rows.length?'+':'')+')</h3>'
       +(rows.length?rows.map(function(r){
-        var ava=r.avatar?'<img src="'+esc(r.avatar)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'" />'
+        var ava=r.avatar?'<img src="'+esc(r.avatar)+'" alt="آواتار کانال '+esc(r.name)+'" loading="lazy" onerror="this.style.display=\'none\'" />'
           :'<span class="yt-ava-fb">'+esc(r.name.charAt(0).toUpperCase())+'</span>';
         var ai=r.ai===true?'<span class="ai-chip" dir="ltr">AI</span>':(r.ai===false?'':'<span class="ai-chip ai-unk">❔ نامشخص</span>');
         return '<article class="search-chan'+(r.cid?' has-actions':'')+'" data-cid="'+esc(r.cid||"")+'">'+ava
           +'<div class="sc-main"><p class="sc-name ltr">'+esc(r.name)+'</p>'
-          +'<p class="sc-meta">'+(r.handle?esc(r.handle)+' • ':'')+(r.subs!=null?fa(r.subs)+' مشترک':'')+(r.extra?' • '+esc(r.extra):'')+ai+'</p></div>'
+          +'<p class="sc-meta">'+[r.handle?esc(r.handle):'',r.subs!=null?fa(r.subs)+' مشترک':'',r.extra?esc(r.extra):''].filter(Boolean).join(' • ')+ai+'</p></div>'
           +(r.cid?'<div class="search-actions">'
             +'<button class="chan-save" type="button" data-savech="'+esc(r.cid)+'" aria-pressed="false" aria-label="ذخیره‌ی کانال">'
             +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>'
@@ -3023,6 +3140,7 @@ syncSaveButtons();
     }
   }
   function goView(name){
+    if(typeof disarmDeletes==="function" && typeof _delArm!=="undefined" && _delArm) disarmDeletes(); /* R5 P0.1 */
     swipeGate(name==="channels");
     document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.id==="view-"+name); });
     syncTabs(name);
@@ -3048,7 +3166,7 @@ syncSaveButtons();
     var slot=card.querySelector(".alert-ava");
     if(info.avatar && slot){
       var img=document.createElement("img");
-      img.className="alert-ava"; img.src=info.avatar; img.alt=""; img.setAttribute("loading","lazy");
+      img.className="alert-ava"; img.src=info.avatar; img.alt="آواتار کانال "+(info.name||""); img.setAttribute("loading","lazy");
       img.onerror=function(){ img.remove(); };
       slot.replaceWith(img);
     }

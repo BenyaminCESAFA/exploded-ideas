@@ -1654,6 +1654,274 @@
   .mycomp-analysis{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 
 /* ===== Loop R1: vidIQ mobile system (single source of truth) ===== */
+/* ===== Loop R4 P1.2 migration: main-surface winning legacy declarations verbatim
+   (263 rules / 142 selectors; legacy still underneath, R5 deletes it gated on
+   style-harness strip-legacy main diff = 0; placed before R1 so final layers
+   keep overriding exactly as they overrode legacy) ===== */
+:root{--bottom-padding:0px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Vazirmatn","Roboto",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))}
+button{min-height:2.25rem}
+[role="button"]{min-height:2.25rem}
+summary{min-height:2.25rem}
+input:not([type="checkbox"]){min-height:2.25rem}
+header.topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;white-space:nowrap}
+.brand h1{margin:0}
+.brand small{font-size:11px;color:var(--muted);font-weight:400;margin-top:3px}
+.search{display:flex;align-items:center;overflow:hidden}
+.search input{flex:1;color:var(--text);font-family:inherit}
+.search input::placeholder{color:#888}
+.search button{border:0;color:#eee;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;font-family:inherit;font-size:13.5px;font-weight:700}
+.search button svg{width:19px;height:19px;fill:#eee;flex:0 0 auto}
+.stat{white-space:nowrap}
+details.why[open ] summary::after{content:"▴"}
+details.why p b{color:#fff}
+details.why .remake{color:var(--muted)}
+@media (max-width:480px){.topbar-in{padding:10px 12px;gap:10px}}
+@media (max-width:480px){.topbar-in>*{min-width:0;max-width:100%}}
+@media (max-width:480px){.brand{white-space:normal}}
+@media (max-width:480px){.brand h1{font-size:15px}}
+@media (max-width:480px){.search{order:2;flex-basis:100%}}
+body{padding-bottom:calc(88px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+.bnav{position:fixed;z-index:60}
+.bnav-in{display:grid;grid-template-columns:repeat(6,1fr)}
+.bnav button{border:0;background:transparent;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 1px 7px;font-weight:500;min-height:56px}
+.save-btn{align-self:flex-start}
+.lrow{border-radius:12px;border-top:1px dashed var(--line)}
+.lrow:first-child{border-top:0}
+.lrow:hover{background:rgba(255,255,255,.04)}
+.lrow .lt{flex:1;min-width:0;font-family:"Roboto","Vazirmatn",sans-serif;direction:ltr;text-align:left;line-height:1.35;text-overflow:ellipsis}
+.lrow .lv{flex:0 0 auto;white-space:nowrap}
+@media (max-width:480px){.lrow .lt{white-space:normal}}
+.live-section{margin:16px 0 18px;border-radius:16px;overflow:hidden}
+.live-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.live-title{margin:0;display:flex;align-items:center;gap:8px}
+.pulse-dot{width:11px;height:11px;border-radius:50%;background:#EF4444;flex:0 0 auto;box-shadow:0 0 0 0 rgba(239,68,68,.6)}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}70%{box-shadow:0 0 0 9px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.live-status{width:100%;border-radius:12px;margin-top:4px}
+.live-status .dot-live{width:8px;height:8px;border-radius:50%;background:#10B981;flex:0 0 auto;animation:pulseDot 1.8s infinite}
+.live-sub{margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.8}
+.live-grid{margin-top:12px}
+.live-card{gap:10px}
+.live-card .lthumb{position:relative;flex:0 0 118px;width:118px}
+.live-card .lthumb img{width:118px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;background:#000}
+.live-card .lbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.live-card .ltitle{font-family:"Roboto","Vazirmatn",sans-serif;direction:ltr;text-align:left;font-size:13.5px;font-weight:700;line-height:1.35;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.live-card .lchan{font-family:"Roboto","Vazirmatn",sans-serif;direction:ltr;text-align:left;font-size:12.5px;color:var(--muted);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radar-section{margin:0 0 18px;border-radius:16px;overflow:hidden}
+.radar-subhead{font-weight:700}
+@media (max-width:480px){.live-grid{grid-template-columns:1fr}}
+@media (max-width:480px){.live-card .lthumb{flex-basis:104px;width:104px}}
+@media (max-width:480px){.live-card .lthumb img{width:104px}}
+.fbadge.ok{border:1px solid rgba(16,185,129,.55)}
+.fbadge.face{border:1px solid rgba(239,68,68,.5)}
+.topvid img{flex:0 0 auto;cursor:pointer}
+.topvid .tv-t{font-family:"Roboto","Vazirmatn",sans-serif;direction:ltr;text-align:left;font-size:13.5px;font-weight:500;line-height:1.45;margin:0 0 4px;cursor:pointer}
+.topvid .tv-m{font-size:12.5px;color:var(--muted);margin:0}
+.mini10{margin-top:10px;display:flex;flex-direction:column}
+@media (max-width:480px){.topvid img{width:104px}}
+body{background-attachment:fixed}
+.chan-card{display:flex;flex-direction:column}
+.chan-main{display:flex;flex-direction:column;flex:1}
+.niche-top b{font-weight:700}
+.tagchips-row{margin-top:11px}
+.nchip{white-space:nowrap}
+.gchip{white-space:nowrap}
+.gchip.g70{border:1px solid rgba(16,185,129,.55)}
+.gchip.g55{border:1px solid rgba(16,185,129,.5)}
+.gchip.g40{border:1px solid rgba(245,158,11,.5)}
+.gchip.g0{border:1px solid rgba(239,68,68,.5)}
+.chan-foot{padding-top:13px}
+.chan-added{font-size:12.5px;color:var(--faint)}
+.chan-open:hover{text-decoration:underline}
+.bnav-in{grid-template-columns:repeat(7,1fr)}
+.yt-shot{direction:ltr;text-align:left;position:relative;font-family:"Roboto","Vazirmatn",sans-serif}
+.yt-rank{position:absolute;top:9px;left:9px;z-index:2;background:#0B0E14;font-family:"Roboto",sans-serif;font-weight:700;padding:4px 11px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.yt-head{margin-top:8px}
+.yt-ava{background:#F3F4F6}
+.yt-name{line-height:1.3}
+.yt-vids{grid-template-columns:repeat(3,1fr)}
+.yt-vid .dur{right:4px;font-weight:700;font-family:"Roboto",sans-serif}
+.pick-btn.picked{border-color:#F59E0B}
+.prov-chip{white-space:nowrap}
+.pend-note{font-size:12.5px;color:var(--faint);margin:9px 0 0;line-height:1.8}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+.ai-chip{direction:ltr;font-family:"Roboto","Vazirmatn",sans-serif;letter-spacing:0;white-space:nowrap}
+.ai-note{font-size:12.5px;line-height:1.8;color:#7C3AED;margin:8px 0 0}
+.bp-strip{margin:0 0 16px}
+.bp-strip h3{margin:0 0 10px;font-size:15px;font-weight:700}
+.bp-top{display:flex;flex-direction:column;gap:8px}
+.bp-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;text-align:right;background:rgba(10,22,40,.55);border:1px solid rgba(120,170,255,.22);border-radius:12px;color:var(--text);font-family:inherit;padding:10px 12px;cursor:pointer;min-height:46px}
+.bp-row .bp-rank{font-weight:700;color:#c4b5fd;direction:ltr}
+.bp-row .bp-name{font-family:"Roboto","Vazirmatn",sans-serif;direction:ltr;font-weight:700;font-size:15px}
+.bp-row .bp-score{font-weight:700;color:#10B981;white-space:nowrap}
+.bp-row .bp-ev{font-size:12.5px;color:var(--muted)}
+.bp-formula{line-height:1.8;margin:11px 0 0}
+.bp-box .bp-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:13.5px}
+.bp-box .bp-head .bp-val{color:#10B981}
+.rep-chip{white-space:nowrap}
+.chan-card{scroll-margin-top:110px}
+.entry-chip{white-space:nowrap}
+.chan-card{scroll-margin-top:150px}
+section{scroll-margin-top:150px}
+.yt-vid.short .th{background:#131822}
+.yt-vid.short .th img{object-fit:contain}
+.yt-rank{inset-inline-start:auto;inset-inline-end:8px;top:8px}
+.verdict-note{font-size:12.5px;color:#F59E0B;background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.25);border-radius:8px;padding:6px 9px;margin:6px 0}
+:root{--blue:#3B82F6;--cyan:#3B82F6;--violet:#7C3AED;--grad-fire:linear-gradient(120deg,#EF4444,#F59E0B 55%,#F59E0B);--grad-ice:linear-gradient(120deg,#3B82F6,#3B82F6 55%,#7C3AED);--shadow:0 18px 44px rgba(0,0,0,.55),0 2px 10px rgba(0,0,0,.4);--r-lg:22px;--r-md:16px;--r-sm:12px}
+html{scroll-behavior:smooth}
+body{background-attachment:fixed;letter-spacing:0;-webkit-tap-highlight-color:transparent}
+::selection{background:rgba(255,122,26,.45)}
+header.topbar{backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 10px 34px rgba(0,0,0,.45)}
+.brand h1{letter-spacing:0}
+.brand h1 span{background:var(--grad-fire);-webkit-background-clip:text;background-clip:text}
+.brand small{font-size:11px;color:var(--muted)}
+.search{box-shadow:inset 0 1px 0 rgba(255,255,255,.05);transition:border-color .2s,box-shadow .2s}
+.search button{color:#fff;font-weight:700}
+.bnav-in{padding:6px}
+.bnav button{border-radius:16px;padding:8px 1px 6px;font-weight:700;transition:color .18s,background .18s,transform .12s;min-height:54px}
+.bnav button:active{transform:scale(.94)}
+.bnav button svg{transition:transform .18s}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.live-title{font-size:22px!important;letter-spacing:0}
+.radar-subhead{font-weight:700}
+.live-sub{color:var(--muted);line-height:1.8;font-size:12.5px}
+.pulse-dot{box-shadow:0 0 0 0 rgba(255,46,77,.55)}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(255,46,77,0)}100%{box-shadow:0 0 0 0 rgba(255,46,77,0)}}
+.live-section{border-radius:var(--r-lg);margin:18px 0}
+.radar-section{border-radius:var(--r-lg);margin:18px 0}
+.bp-strip{margin:18px 0}
+@media(min-width:760px){.live-section{padding:22px}}
+@media(min-width:760px){.radar-section{padding:22px}}
+@media(min-width:760px){.bp-strip{padding:22px}}
+.live-status{border-radius:var(--r-md)}
+@media(min-width:760px){.live-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1080px){.live-grid{grid-template-columns:repeat(3,1fr)}}
+.live-card{transition:transform .16s ease,border-color .16s,box-shadow .16s}
+.live-card{gap:0}
+@media(hover:hover){.live-card:hover{transform:translateY(-3px);border-color:rgba(255,140,80,.45)}}
+.live-card .lthumb img{border-radius:0;aspect-ratio:16/9;width:100%}
+.live-card .lbody{gap:7px}
+.live-card .ltitle{font-size:15px;font-weight:700;line-height:1.45;letter-spacing:0}
+.live-card .lchan{font-size:12.5px;color:var(--muted)}
+.dur-badge{backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.16)}
+.live-more{transition:transform .12s,filter .15s}
+.pick-btn{transition:transform .12s,filter .15s}
+.live-more:active{transform:scale(.97)}
+.yt-ava{border-radius:16px!important;border:1px solid rgba(255,255,255,.14)}
+.yt-shot{border-radius:0 0 var(--r-lg) var(--r-lg)}
+.bp-score{border-radius:16px;font-weight:700}
+.g70{background:linear-gradient(160deg,rgba(46,224,111,.28),rgba(45,212,238,.16))!important;border-color:rgba(46,224,111,.55)!important;color:#10B981!important}
+.g55{background:linear-gradient(160deg,rgba(245,158,11,.26),rgba(255,122,26,.16))!important;border-color:rgba(245,158,11,.55)!important;color:#F59E0B!important}
+.g40{background:linear-gradient(160deg,rgba(255,122,26,.24),rgba(255,46,77,.14))!important;border-color:rgba(255,122,26,.5)!important;color:#F59E0B!important}
+.g0{background:rgba(20,28,48,.8)!important;color:var(--muted)!important}
+.stat b{font-variant-numeric:tabular-nums}
+input[type="search"]{background:rgba(8,12,22,.85)!important;border:1px solid rgba(148,178,255,.22)!important;border-radius:16px!important;color:var(--text)!important;font-family:inherit;padding:11px 14px;transition:border-color .18s,box-shadow .18s}
+input:focus{border-color:rgba(255,122,26,.7)!important}
+.bp-row{border-radius:var(--r-md);transition:background .15s}
+details summary{cursor:pointer;font-weight:700;padding:8px 0}
+@media(max-width:480px){.brand small{display:none}}
+@media(max-width:480px){.brand h1{font-size:15px}}
+@media(max-width:480px){.search{flex-basis:100%;order:3;max-width:none}}
+@media(max-width:480px){.live-section{padding:16px 12px;border-radius:16px}}
+@media(max-width:480px){.radar-section{padding:16px 12px;border-radius:16px}}
+@media(max-width:480px){.bp-strip{padding:16px 12px;border-radius:16px}}
+@media(max-width:480px){.live-card .ltitle{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){*::before{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+:root{--inner:#1A2130;--blue:#3B82F6;--blue2:#2563EB;--emerald:#10B981;--r-lg:16px;--r-md:16px;--r-sm:12px;--shadow:none}
+body{font-variant-numeric:tabular-nums}
+header.topbar{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:none}
+.brand h1 span{background:none;-webkit-text-fill-color:#F3F4F6}
+.search{box-shadow:none}
+.search button{box-shadow:none}
+.live-dot{display:inline-block;margin-inline-end:6px;vertical-align:middle}
+.fpills{-webkit-overflow-scrolling:touch}
+.fpills::-webkit-scrollbar{display:none}
+.fpill{transition:background .15s}
+.fpill:active{transform:scale(.96)}
+.live-section{margin:14px 0}
+.radar-section{margin:14px 0}
+.bp-strip{margin:14px 0}
+@media(min-width:760px){.live-grid{grid-template-columns:1fr}}
+.live-card .lthumb img{border-radius:12px 12px 0 0}
+.live-card .ltitle{font-size:13.5px;font-weight:700;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dur-badge{border:0}
+.live-title{font-size:15px!important}
+input:focus{border-color:#3B82F6!important}
+.bnav-in{grid-template-columns:repeat(4,1fr)!important;padding:4px 8px}
+.bnav button{background:transparent!important;box-shadow:none!important;min-height:52px;border-radius:12px}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+:root{--ease:cubic-bezier(.22,1,.36,1);--elev-card:inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.35),0 8px 24px -12px rgba(0,0,0,.55);--elev-float:inset 0 1px 0 rgba(255,255,255,.07),0 12px 40px -8px rgba(0,0,0,.7);--glow-blue:0 4px 18px -4px rgba(59,130,246,.55);--glow-em:0 4px 16px -4px rgba(16,185,129,.6)}
+html{scroll-behavior:smooth}
+body{background-attachment:fixed;-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
+::selection{background:rgba(59,130,246,.4);color:#fff}
+::-webkit-scrollbar{width:0;height:0}
+*{scrollbar-width:none}
+header.topbar{backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4)}
+.brand h1{letter-spacing:0}
+.live-dot{box-shadow:0 0 0 0 rgba(16,185,129,.55)}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(16,185,129,.5)}70%{box-shadow:0 0 0 7px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+.menu-btn{transition:transform .18s var(--ease),background .18s,border-color .18s}
+.menu-btn:active{transform:scale(.92);background:#1A2130}
+.search{transition:border-color .2s,box-shadow .2s}
+.fpill{transition:all .2s var(--ease);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.live-card{animation:cardIn .5s var(--ease) both}
+.chan-card{animation:cardIn .5s var(--ease) both}
+.live-grid>*:nth-child(2){animation-delay:.05s}
+.chan-list>*:nth-child(2){animation-delay:.05s}
+.live-grid>*:nth-child(3){animation-delay:.1s}
+.chan-list>*:nth-child(3){animation-delay:.1s}
+.live-grid>*:nth-child(4){animation-delay:.15s}
+.chan-list>*:nth-child(4){animation-delay:.15s}
+.live-grid>*:nth-child(n+5){animation-delay:.2s}
+.chan-list>*:nth-child(n+5){animation-delay:.2s}
+.live-card{transition:transform .2s var(--ease),border-color .2s}
+.chan-card{transition:transform .2s var(--ease),border-color .2s}
+.live-card:active{border-color:rgba(96,165,250,.35)}
+.chan-card:active{transform:scale(.985);border-color:rgba(96,165,250,.35)}
+.lthumb::after{content:"";position:absolute;inset:auto 0 0;height:55%;background:linear-gradient(to top,rgba(5,8,14,.72),transparent);pointer-events:none}
+.live-card .lthumb img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.dur-badge{backdrop-filter:blur(6px);font-variant-numeric:tabular-nums}
+.live-card .ltitle{letter-spacing:0}
+.lmeta{font-variant-numeric:tabular-nums}
+.ai-chip{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);letter-spacing:0}
+.stat{box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.stat b{letter-spacing:0}
+.bp-bar{box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+.bp-bar i{transition:width .8s var(--ease)}
+.bp-score{font-variant-numeric:tabular-nums;font-weight:700}
+.live-title{letter-spacing:0}
+.bnav button{transition:color .2s,transform .18s var(--ease);position:relative}
+.bnav button:active{transform:scale(.93)}
+.bnav button[aria-pressed="true"]::before{content:"";position:absolute;top:2px;left:50%;transform:translateX(-50%);width:22px;height:3px;border-radius:16px;background:linear-gradient(90deg,#3B82F6,#2563EB);box-shadow:var(--glow-blue)}
+input{transition:border-color .2s,box-shadow .2s}
+input:focus{box-shadow:0 0 0 3px rgba(59,130,246,.22)!important}
+.live-more{transition:background .18s,transform .18s var(--ease)}
+.live-more:active{transform:scale(.98);background:#1A2130}
+@keyframes shimmer{to{background-position:-200% 0}}
+details summary{transition:color .18s}
+.bp-row{transition:background .18s}
+@media(prefers-reduced-motion:reduce){.live-dot{animation:none}}
+html{max-width:100%}
+body{max-width:100%}
+svg{max-width:100%}
+section{min-width:0;max-width:100%}
+@media(min-width:760px){.live-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.live-card{flex-direction:column;gap:0}
+.live-card .lthumb{flex:none;width:100%;display:block}
+.live-card .lthumb img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:0}
+.live-card .lbody{width:100%;gap:6px}
+.live-card .ltitle{font-size:15px;line-height:1.5}
+@media(max-width:480px){.topvid{flex-direction:column}}
+@media(max-width:480px){.topvid img{width:100%;flex:none}}
+.verdict-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.live-sub{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
 :root{--bg:#0B0E14;--bg2:#131822;--card:#131822;--chip:#1A2130;--chip-on:#2563EB;--text:#F3F4F6;--muted:#9CA3AF;--faint:#9CA3AF;--red:#EF4444;--orange:#F59E0B;--amber:#F59E0B;--green:#10B981;--line:rgba(255,255,255,.07)}
 html,body{background:#0B0E14;overflow-x:clip}
 body{background:#0B0E14;color:#F3F4F6;font-size:13.5px;line-height:1.8}
@@ -2085,6 +2353,119 @@ body.search-open .chips{top:112px}
 @media(hover:none){
   .live-card:hover,.card:hover,.hero-card:hover,.search-chan:hover,.chan-card:hover{transform:none}}
 
+/* ===== Loop R4 builder: P0.2 bp specificity + pick border ===== */
+/* legacy .bp-box .bp-head .bp-val (0,3,0) index:887 green beat R3 .bp-val (0,1,0) */
+.bp-box .bp-head .bp-val{color:#F3F4F6}
+/* legacy .bp-row .bp-score (0,2,0) index:879 green beat R2 group (0,1,0) index:1933;
+   blue-tint pill bg from 1933 stays, number goes text-white per supervisor P0.2 */
+.bp-row .bp-score{color:#F3F4F6}
+/* legacy .bp-box .bp-head (0,2,0) index:886 13.5/700 beat R3 .bp-head 12.5/500 */
+.bp-box .bp-head{font-size:12.5px;font-weight:500;color:#9CA3AF}
+/* legacy .pick-btn.picked (0,2,0) index:846 amber border; R1 index:1775 fixed bg/color only */
+.pick-btn.picked{border-color:#2563EB}
+
+/* ===== Loop R4 builder: P0.3 thumbnail dark gradient removal ===== */
+/* legacy (0,1,1)/(0,2,1) index:1524; dur-badge keeps own rgba(0,0,0,.72) bg, z-index 3 */
+.lthumb::after,.hero-card .hthumb::after{content:none;background:none;display:none}
+
+/* ===== Loop R4 builder: P1.3 secondary amber/green kills (enumerated) ===== */
+/* niches: picks strip already transparent/border:0 via index:1392 — reassert for
+   inventory so R5 strip cannot revive index:831/1327 amber; title index:837 */
+.picks-strip{background:transparent;background-image:none;border:0;box-shadow:none}
+.picks-title{color:#F3F4F6}
+/* entry rank/flag chips (0,2,0) index:1636/1649 amber -> neutral chip;
+   .e-tier.early green is semantic (early-entry) and stays */
+.entry-row .e-rank,.entry-row .e-flag{background:#1A2130;color:#9CA3AF;border:1px solid rgba(255,255,255,.07)}
+/* verdict-note index:1074 amber box; details.why p (0,1,2) already wins color,
+   so selector must be (0,2,2)/(0,2,1) or bg/border/radius-8 survive */
+details.why p.verdict-note,.niche-card p.verdict-note{color:#9CA3AF;background:#1A2130;
+  border:1px solid rgba(255,255,255,.07);border-radius:12px}
+/* pend-note (0,2,0) index:1020 amber (pending competitor); plain .pend-note
+   index:848/2497 niche note is already faint and stays */
+.pending-card .pend-note{color:#9CA3AF}
+/* keywords: kw-more summary (0,1,2) index:379 amber/700 + ▾ marker index:381;
+   chevron › like every other summary (why index:~2043), rotate on open */
+details.kw-more summary{color:#9CA3AF;font-weight:500}
+details.kw-more summary::after{content:" ›";color:#7D8590;display:inline-block;transition:transform .15s}
+details.kw-more[open] summary::after{content:" ›";transform:rotate(90deg)}
+.tagchip b{color:#F3F4F6}              /* index:390 amber count */
+.spark-note{color:#9CA3AF}             /* index:424 amber */
+/* competitors: idea boxes (0,1,1) index:1037 amber -> neutral */
+.idea-list li{background:#1A2130;border:1px solid rgba(255,255,255,.07)}
+.growth-note b{color:#F3F4F6}          /* index:1033+1632 green number */
+.entry-sub b{color:#F3F4F6}            /* index:907 green (also tools moneyOut) */
+.report-row .hot-num{color:#F3F4F6}    /* (0,2,0) index:991 green */
+.add-comp{background:#131822;background-image:none;border:1px solid rgba(255,255,255,.07)} /* index:992 gradient */
+.add-result{background:#1A2130;border:1px solid rgba(255,255,255,.07)} /* index:1007 green box; text carries success */
+.add-cmd{color:#F3F4F6;background:#0B0E14;border:1px solid rgba(255,255,255,.07)} /* index:1009 green mono */
+/* tools: glow (0,1,0) index:1583 var(--glow-blue); R1 index:1773 neutralized bg only */
+.tool-btn{box-shadow:none;background-image:none}
+/* ideas: young-state.on (0,2,0) index:197 green -> blue = selected-state language */
+.young-state.on{color:#60A5FA}
+/* everywhere: thumb-fallback red gradient index:247-252 -> neutral disc */
+.thumb-fallback{background:#1A2130;background-image:none;color:#9CA3AF}
+/* niche quad base gradient index:1313 -> flat card; .quad.q-go/.q-effort/.q-quick
+   (0,2,0) semantic tints + h4 colors deliberately win over this (0,1,0) rule */
+.quad{background:#131822;background-image:none}
+/* purple #c4b5fd decorative: pattern count index:1040, bp rank (0,2,0) index:877 */
+.pattern-chip b{color:#9CA3AF}
+.bp-row .bp-rank{color:#9CA3AF}
+.pattern-chip{background:#1A2130;border:1px solid rgba(255,255,255,.07)} /* reassert vs index:1039 */
+/* hero title 22px group index:1169/1403; R3 fixed .view-head h2 only */
+.hero h2{font-size:17px;font-weight:700;line-height:1.35}
+/* R4 P0.4: Short ❔ chip padding trim (360 borderline mult-unk case) */
+.is-short .ai-chip.ai-unk{padding:2px 7px}
+/* R4 P0.6 all-hits actions column (chunk-B append) */
+.allhits-card{align-items:flex-start}
+.allhits-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:0 0 auto}
+.allhits-card .chan-open{margin:0}
+.allhits-card details.why{margin-top:2px}
+/* ===== Loop R4 fixer: P0.4/P0.6 save parity anatomy ===== */
+.allhits-card::after,.search-chan.has-actions::after{content:none;display:none}
+.allhits-actions .chan-save,.search-actions .chan-save{position:relative;flex:0 0 auto;
+  width:32px;height:32px;min-height:32px;margin:0 auto;padding:0;display:grid;place-items:center;
+  background:none;border:0;border-radius:999px;color:#9CA3AF;cursor:pointer}
+.allhits-actions .chan-save::after,.search-actions .chan-save::after{
+  content:"";position:absolute;inset:-4px;border-radius:999px} /* 40px hit area */
+.allhits-actions .chan-save svg,.search-actions .chan-save svg{width:16px;height:16px}
+.allhits-actions .chan-save.saved,.search-actions .chan-save.saved{color:#60A5FA}
+.allhits-actions .chan-save.saved svg,.search-actions .chan-save.saved svg{fill:currentColor}
+.search-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:0 0 auto}
+.search-actions .chan-open{margin:0}
+/* ===== Loop R4 fixer: P1.4 Telegram/iOS shell batch ===== */
+input,select,textarea{font-size:16px} /* iOS zoom-jump floor; placeholder stays smaller */
+input::placeholder,textarea::placeholder{font-size:13.5px}
+.search-row .search input,.search input,input.num-in,input.tool-in{font-size:16px}
+body{overscroll-behavior-y:none}
+.sheet{overscroll-behavior:contain;max-height:86svh}
+/* ===== Loop R4 fixer: P2.2 beauty smalls ===== */
+/* bookmark ghost: icon only, 40px hit area kept via ::after */
+.badge-row .save-btn.bookmark-btn,.alert-badges .chan-save{background:none;border:0}
+.badge-row .save-btn.bookmark-btn.saved,.alert-badges .chan-save.saved{border:0;color:#60A5FA}
+/* active-tab floating underline removed; blue text/icon only */
+.bnav button[aria-pressed="true"]{box-shadow:none!important}
+/* view-head «توضیح بیشتر» inline text link 32px; channels info-box same form */
+.view-head .long-note{display:inline;margin:0}
+.view-head .long-note>summary{display:inline-flex;align-items:center;min-height:32px;height:32px;
+  color:#9CA3AF;font-size:12.5px;font-weight:500;cursor:pointer;list-style:none}
+.view-head .long-note>summary::-webkit-details-marker{display:none}
+.view-head .long-note>summary::after{content:"›";font-size:15px;color:#7D8590;margin-inline-start:4px;transition:transform .15s}
+.view-head .long-note[open]>summary::after{transform:rotate(90deg)}
+#view-channels .info-box{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+#view-channels .info-box summary{display:inline-flex;align-items:center;min-height:32px;height:32px;
+  color:#9CA3AF;font-size:12.5px;font-weight:500}
+/* legacy cardIn stagger removed; single 180ms first-render entrance + press only */
+.live-card,.hero-card,.card,.chan-card,.kw-card,.comp-card,.ct-card,.tool-card,.saved-item,.wave-card,.pending-card{animation:none}
+.live-grid>*:nth-child(n),.chan-list>*:nth-child(n){animation-delay:0s}
+/* main bottom padding = tab bar (~60) + safe-area + 16; kill dead space */
+body{padding-bottom:0}
+main{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+/* why chevron: legacy ▴ content wins over R3 ›; one chevron language */
+details.why[open ] summary::after{content:"›";transform:rotate(90deg)}
+/* ===== Loop R4 fixer: P2.3 audits, one-line computed-verified fixes ===== */
+.mult-pill,.badge-row,.fpill,.fchip,.chip-count{font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+/* P0.4: Short badge row nowrap at >= legacy specificity (.is-short .badge-row 0,2,0 wrap) */
+.is-short .badge-row{flex-wrap:nowrap}
 </style>
 </head>
 <body>
@@ -2104,7 +2485,7 @@ body.search-open .chips{top:112px}
     <div class="search-row" id="searchRow" hidden>
       <div class="search" role="search">
         <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-        <input id="searchInput" type="search" placeholder="جستجوی ویدیو، کانال، کلیدواژه…" aria-label="جستجوی ویدیوها و کانال‌ها" autocomplete="off" enterkeyhint="search" />
+        <input id="searchInput" type="search" placeholder="جستجوی کانال…" aria-label="جستجوی کانال‌ها" autocomplete="off" enterkeyhint="search" />
         <button id="searchClear" class="search-clear" type="button" aria-label="پاک کردن و بستن جستجو" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
@@ -2167,14 +2548,14 @@ body.search-open .chips{top:112px}
           <label for="chAgeRange">حداکثر سن کانال (روز) <b id="chAgeLabel">۳۶۵ روز</b></label>
           <input type="range" id="chAgeRange" min="30" max="1000" step="5" value="365" aria-label="حداکثر سن کانال به روز (اسلایدر)" />
           <div class="disc-row">
-            <input class="num-in" type="number" id="chAgeInput" min="1" max="5000" step="1" value="365" inputmode="numeric" aria-label="حداکثر سن کانال به روز (عدد)" />
+            <input class="num-in" type="number" id="chAgeInput" min="1" max="1000" step="1" value="365" placeholder="۳۶۵" inputmode="numeric" aria-label="حداکثر سن کانال به روز (عدد)" />
             <span>روز</span>
           </div>
         </div>
         <div class="disc-field">
           <label for="chSpdInput">حداقل ساب در روز و تکرار انفجار</label>
           <div class="disc-row" style="margin-top:0">
-            <input class="num-in" type="number" id="chSpdInput" min="0" step="1" value="0" inputmode="numeric" aria-label="حداقل ساب در روز" />
+            <input class="num-in" type="number" id="chSpdInput" min="0" step="1" value="0" placeholder="۰" inputmode="numeric" aria-label="حداقل ساب در روز" />
             <span>ساب در روز به بالا</span>
           </div>
           <div class="disc-row">

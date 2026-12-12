@@ -3234,11 +3234,18 @@ syncSaveButtons();
     });
   });
   document.querySelectorAll(".sust-sub").forEach(function(p){
-    if((p.textContent||"").trim().length<170 || p.closest("details")) return;
+    if(p.closest("details")) return; /* R6 P2.3: every sust-sub under details, uniform */
     var d=document.createElement("details"); d.className="sust-wrap";
     d.innerHTML="<summary>درباره‌ی این بخش</summary>";
     p.parentNode.insertBefore(d,p); d.appendChild(p);
   });
+  var radarNoteEl=document.getElementById("radarNote");
+  if(radarNoteEl && !radarNoteEl.closest("details")){
+    /* R6 P2.3: radar note was 1-line ellipsis-truncated; full text in details */
+    var rd=document.createElement("details"); rd.className="long-note";
+    rd.innerHTML="<summary>درباره‌ی رادار</summary>";
+    radarNoteEl.parentNode.insertBefore(rd,radarNoteEl); rd.appendChild(radarNoteEl);
+  }
   document.querySelectorAll(".bp-formula, .entry-sub").forEach(function(p){
     if(p.id==="moneyOut" || p.closest("#view-tools") || p.closest("details")) return;
     if((p.textContent||"").trim().length<170) return;

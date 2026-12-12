@@ -1990,6 +1990,101 @@ details.why summary{min-height:40px}
 .live-card:active,.card:active,.hero-card:active,.search-chan:active{transform:scale(.99);transition:transform .12s}
 .chan-card.flash,.niche-card.flash{outline:2px solid #2563EB;outline-offset:2px}
 
+
+/* ===== Loop R3 builder: P0.3 leak-kill (enumerated only; root deletion = R4) ===== */
+.bnav button[aria-pressed="true"]{background:transparent!important;color:#3B82F6;
+  box-shadow:inset 0 -2px 0 #2563EB!important}
+.bnav button[aria-pressed="true"]::before,.bnav button[aria-pressed="true"]::after{display:none!important}
+.bnav button[aria-pressed="true"] svg{fill:none;stroke:#3B82F6;filter:none;transform:none}
+.preset-btn{background:#1A2130;color:#9CA3AF;border:1px solid rgba(255,255,255,.07);box-shadow:none;outline:none}
+.preset-btn.on{background:#2563EB;color:#fff;border-color:#2563EB;box-shadow:none;outline:none}
+.small-btn.gold,.mini-btn.gold{background:#1A2130;color:#F3F4F6;border:1px solid rgba(255,255,255,.07);box-shadow:none}
+.e-bar i,.bp-bar i,.seo-bar i,.qbar i,.qbar i.hot{background:#2563EB;background-image:none;box-shadow:none}
+.section-title,.view-head h2{padding-inline-start:0}
+.section-title::before,.view-head h2::before{content:none;display:none}
+.rejected-box{background:#131822;border:1px solid rgba(255,255,255,.07);box-shadow:none}
+.toggle[aria-pressed="true"]{background:#2563EB;border-color:#2563EB;color:#fff;box-shadow:none}
+.toggle .dot{display:none!important}
+.save-btn.saved{background:#1A2130;border-color:rgba(37,99,235,.5);color:#60A5FA}
+/* ===== Loop R3 builder: P1.1 card density (390 RTL) ===== */
+.live-card .lbody,.card .card-body,.hero-card .hbody{padding:6px 14px 8px}
+.is-short .lbody,.is-short .card-body,.is-short .hbody{padding:6px 10px 6px}
+.badge-row{padding:0;flex-wrap:nowrap;min-height:32px;align-items:center}
+.is-short .badge-row{padding:0}
+.is-short .vph-pill{display:none} /* VPH preserved inside why details */
+.badge-row .save-btn.bookmark-btn,.alert-badges .chan-save{position:relative;flex:0 0 auto;
+  width:32px;height:32px;min-height:32px;margin:0;margin-inline-start:auto;padding:0;
+  display:grid;place-items:center;background:#1A2130;border:1px solid rgba(255,255,255,.07);
+  border-radius:999px;color:#9CA3AF;cursor:pointer}
+.badge-row .save-btn.bookmark-btn::after,.alert-badges .chan-save::after{
+  content:"";position:absolute;inset:-4px;border-radius:999px} /* 40px hit area */
+.badge-row .save-btn.bookmark-btn svg,.alert-badges .chan-save svg{width:16px;height:16px}
+.badge-row .save-btn.bookmark-btn.saved,.alert-badges .chan-save.saved{color:#60A5FA;border-color:rgba(37,99,235,.5)}
+.badge-row .save-btn.bookmark-btn.saved svg,.alert-badges .chan-save.saved svg{fill:currentColor}
+.ltitle,.card-title,.htitle{padding:3px 0 0;font-size:15px;line-height:1.4}
+.is-short .ltitle,.is-short .card-title,.is-short .htitle{padding:3px 0 0;font-size:13.5px;line-height:1.35;min-height:0}
+.lchan,.channel,.hmeta{padding:2px 0 0}
+.meta-row{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}
+.meta-row .meta,.meta-row .smeta,.meta-row .lmeta,.meta-row .hmeta{flex:1 1 auto;min-width:0;padding:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.is-short .smeta{padding:0}
+details.why{margin:0;border:0;padding:0;font-size:12.5px;color:#9CA3AF}
+.meta-row details.why{flex:0 0 auto}
+.meta-row details.why[open]{flex:1 1 100%}
+details.why summary{display:inline-flex;align-items:center;gap:4px;height:32px;min-height:32px;
+  padding:0;background:none;border:0;border-radius:0;color:#9CA3AF;font-size:12.5px;font-weight:500;
+  cursor:pointer;list-style:none}
+details.why summary::-webkit-details-marker{display:none}
+details.why summary::after{content:"›";font-size:15px;line-height:1;color:#7D8590;transition:transform .15s}
+details.why[open ] summary::after{transform:rotate(90deg)}
+details.why p{margin:2px 0 0;font-size:12.5px;line-height:1.7;color:#9CA3AF}
+details.why .remake b{color:#9CA3AF}
+.alert-badges{flex-direction:row;align-items:center;gap:6px}
+/* ===== Loop R3 builder: P1.4 two-segment status ===== */
+.live-title{line-height:1.35}
+.live-status{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;
+  white-space:normal;overflow:visible;text-overflow:clip;background:none;border:0;padding:2px 0}
+.live-status .seg{white-space:nowrap}
+.live-status .sep{color:#7D8590}
+#liveFreshNote{display:block;color:#9CA3AF!important;font-size:11px;margin:8px 0 0}
+/* ===== Loop R3 fixer: P1.2 search focus + 360 header ===== */
+.search input:focus{box-shadow:none!important;border-color:transparent!important}
+@media(max-width:380px){.sync-rel{font-size:0;gap:0}.sync-rel .live-dot{width:8px;height:8px}}
+/* ===== Loop R3 fixer: P1.3 channel card ===== */
+.yt-vids{padding:0}
+.bp-box{background:none;border:0;border-radius:0;padding:0;margin-top:8px;box-shadow:none}
+.bp-head{font-size:12.5px;color:#9CA3AF;font-weight:500}
+.bp-val{font-size:15px;font-weight:700;color:#F3F4F6}
+.bp-bar{height:4px;margin-top:4px;background:rgba(255,255,255,.06)}
+.chan-main{padding:10px 14px 12px}
+.chan-foot{margin-top:10px}
+/* ===== Loop R3 fixer: P1.5 text walls / P2.4 type+radius ===== */
+.view-head h2{font-size:17px;font-weight:700;line-height:1.35}
+.view-head p{font-size:12.5px;color:#9CA3AF;line-height:1.6}
+.info-box summary,.long-note>summary,.sust-wrap>summary,.ideas-tail>summary{
+  cursor:pointer;color:#9CA3AF;font-size:13.5px;font-weight:500;min-height:40px;
+  display:flex;align-items:center;gap:4px;list-style:none}
+.info-box summary::-webkit-details-marker,.long-note>summary::-webkit-details-marker,
+.sust-wrap>summary::-webkit-details-marker,.ideas-tail>summary::-webkit-details-marker{display:none}
+.info-box summary::after,.long-note>summary::after,.sust-wrap>summary::after,.ideas-tail>summary::after{
+  content:"›";font-size:15px;color:#7D8590;transition:transform .15s}
+.info-box details[open ] summary::after,.long-note[open ]>summary::after,
+.sust-wrap[open ]>summary::after,.ideas-tail[open ]>summary::after{transform:rotate(90deg)}
+body.spec-filtered .sust-wrap{display:none!important}
+.toggle,label,.disc-field label{font-weight:500}
+.chan-open,.pick-btn,.live-more,.clear-btn,.preset-btn,.small-btn,.mini-btn,.tool-btn,
+.yt-btn,.add-comp-btn,.menu-btn,.mycomp-open{border-radius:999px}
+.saved-item .s-body{padding:0}
+.sheet{animation:none!important}
+.toggle .toggle-count{font-weight:500;opacity:.85}
+/* ===== Loop R3 fixer: P2.5 sticky chips under open search / P2.6 capability ===== */
+body.search-open .chips{top:112px}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-transparency:reduce){.bnav,.chips{background:#0B0E14;backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(hover:none){
+  .live-card:hover,.card:hover,.hero-card:hover,.search-chan:hover,.chan-card:hover{transform:none}}
+
 </style>
 </head>
 <body>
@@ -2028,9 +2123,9 @@ details.why summary{min-height:40px}
       </div>
       <div class="live-status" id="liveStatus" role="status"></div>
       <p class="live-sub">اسکریپت دیتاسنتر مثل یک آدم هر ۲۰ دقیقه در یوتیوب می‌چرخد، ویدیوهای زیر نظر را دوباره چک می‌کند و انفجارهای تازه را همین‌جا می‌آورد. روی هر کارت بزن تا ویدیو در یوتیوب باز شود.</p>
-      <p class="live-sub" id="liveFreshNote" style="color:#F59E0B">فقط ویدیوهای زیر ۳ ماه نمایش داده می‌شوند.</p>
-      <div class="live-grid" id="liveGrid"></div>
+            <div class="live-grid" id="liveGrid"></div>
       <button class="live-more" id="liveMoreBtn" type="button" aria-expanded="false">مشاهده همه‌ی تازه‌ها</button>
+      <p class="live-sub" id="liveFreshNote"></p>
     </section>
     <!--  RADAR: رادار کانال‌ها — زیر نوار تازه پیدا شده -->
     <section class="radar-section" id="radarSection" aria-label="رادار کانال‌ها">
@@ -2160,13 +2255,13 @@ details.why summary{min-height:40px}
         <label for="ageRange">حداکثر عمر ویدیو (روز) <b id="ageValLabel">۸۵ روز</b></label>
         <input type="range" id="ageRange" min="1" max="365" step="1" value="85" aria-label="حداکثر عمر ویدیو به روز (اسلایدر)" />
         <div class="disc-row">
-          <input class="num-in" type="number" id="ageInput" min="1" max="365" step="1" value="85" inputmode="numeric" aria-label="حداکثر عمر ویدیو به روز (عدد)" />
+          <input class="num-in" type="number" id="ageInput" min="1" max="365" step="1" value="" placeholder="۸۵" inputmode="numeric" aria-label="حداکثر عمر ویدیو به روز (عدد)" />
           <span>روز — پیش‌فرض ۸۵ روز</span>
         </div>
       </div>
       <div class="disc-field">
         <label for="viewsInput">حداقل بازدید کل <b id="viewsValLabel">۴٬۰۰۰٬۰۰۰ بازدید</b></label>
-        <input class="num-in views" type="number" id="viewsInput" min="0" step="10000" value="4000000" inputmode="numeric" aria-label="حداقل بازدید کل (عدد)" />
+        <input class="num-in views" type="number" id="viewsInput" min="0" step="10000" value="" placeholder="۴٬۰۰۰٬۰۰۰" inputmode="numeric" aria-label="حداقل بازدید کل (عدد)" />
         <div class="views-chips" id="viewsChips" aria-label="انتخاب سریع حداقل بازدید">
           <button class="vchip" type="button" data-views="50000">۵۰ هزار</button>
           <button class="vchip" type="button" data-views="100000">۱۰۰ هزار</button>
@@ -2200,7 +2295,7 @@ details.why summary{min-height:40px}
       <option value="views" selected>بیشترین بازدید</option>
       <option value="smallest">کوچک‌ترین کانال</option>
     </select>
-    <button class="toggle" id="facelessToggle" type="button" aria-pressed="false"><span class="dot"></span>فقط بدون چهره</button>
+    <button class="toggle" id="facelessToggle" type="button" aria-pressed="true"><span class="dot"></span>فقط بدون چهره</button>
     <button class="toggle" id="smallToggle" type="button" aria-pressed="false"><span class="dot"></span>زیر ۵۰ هزار مشترک</button>
     <span class="count-note" id="countNote"></span>
   </div>
@@ -2347,11 +2442,11 @@ details.why summary{min-height:40px}
     </div>
     <div class="folder-bar" id="folderBar"></div>
     <div class="folder-tools">
-      <input class="tool-in" id="newFolderInput" type="text" placeholder="نام پوشه‌ی جدید…" aria-label="نام پوشه‌ی جدید" />
+      <input class="tool-in" id="newFolderInput" type="text" maxlength="24" placeholder="نام پوشه‌ی جدید…" aria-label="نام پوشه‌ی جدید" />
       <button class="small-btn" type="button" id="addFolderBtn">＋ ساخت پوشه</button>
     </div>
     <div class="folder-tools" id="folderManage" style="display:none">
-      <input class="tool-in" id="renameFolderInput" type="text" aria-label="نام تازه‌ی پوشه" />
+      <input class="tool-in" id="renameFolderInput" type="text" maxlength="24" aria-label="نام تازه‌ی پوشه" />
       <button class="small-btn" type="button" id="renameFolderBtn">تغییر نام پوشه</button>
       <button class="small-btn danger" type="button" id="deleteFolderBtn">حذف پوشه</button>
     </div>

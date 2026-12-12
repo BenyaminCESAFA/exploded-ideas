@@ -1766,7 +1766,7 @@ function chanCardHTML(c, sustained, rank){
     + '<div class="chan-namerow"><h3 class="chan-name">' + esc(c.name) + '</h3>' + aiChip(c)
     + (viewsFig ? '<span class="chan-views">' + faNum(fmt(viewsFig)) + ' بازدید</span>' : '')
     + '</div>'
-        + '<p class="chan-sub">' + faNum(c.subs ? fmt(c.subs) : "۰") + ' مشترک • ' + faNum(c.age) + ' روز سن کانال • ' + faNum(Math.round(c.spd)) + ' ساب در روز' + (c.spd_basis === "lifetime" ? ' (میانگین عمر کانال)' : ' (رشد اخیر از اسنپ‌شات‌ها)') + '</p>' 
+        + '<p class="chan-sub">' + faNum(c.subs ? fmt(c.subs) : "۰") + ' مشترک • ' + (c.effective_age_days != null ? 'سن مؤثر ' + faNum(Math.round(c.effective_age_days)) + ' روز' + (c.creation_age_days != null && Math.round(c.creation_age_days) !== Math.round(c.effective_age_days) ? ' (ساخت ' + faNum(Math.round(c.creation_age_days)) + ' روز پیش)' : '') : faNum(c.age) + ' روز سن کانال') + ' • ' + faNum(Math.round(c.spd)) + ' ساب در روز' + (c.spd_basis === "lifetime" ? ' (میانگین عمر کانال)' : ' (رشد اخیر از اسنپ‌شات‌ها)') + '</p>' 
     + '<div class="tagchips-row"><span class="nchip">' + esc(meta[0]) + '</span><span class="nchip">' + esc(meta[1]) + '</span>'
         + '<span class="gchip ' + grade[1] + '" title="امتیاز کانال: ترکیب بهترین ضریب، رشد روزانه و تکرار انفجار">' + grade[0] + ' • امتیاز کانال ' + faNum(c.score) + (c.repOf != null && c.repOf < 10 ? ' (' + esc(c.score_basis_fa || "") + ')' : '') + '</span>' 
     + facelessBadge(c)
@@ -1779,7 +1779,7 @@ function chanCardHTML(c, sustained, rank){
     + (c.ai_labeled && c.ai_note_fa ? '<p class="ai-note">' + aiChip(c) + ' ' + esc(c.ai_note_fa) + '</p>' : '')
     + bpBoxHTML(c)
     + '<div class="evid">'
-    + '<span class="stat">سن کانال: <b>' + faNum(c.age) + ' روز</b></span>'
+    + '<span class="stat">سن مؤثر کانال: <b>' + faNum(c.effective_age_days != null ? Math.round(c.effective_age_days) : c.age) + ' روز</b>' + (c.creation_age_days != null && c.effective_age_days != null && Math.round(c.creation_age_days) !== Math.round(c.effective_age_days) ? ' (ساخت: ' + faNum(Math.round(c.creation_age_days)) + ' روز)' : '') + '</span>'
         + '<span class="stat">ساب در روز' + (c.spd_basis === "lifetime" ? ' (میانگین عمر)' : ' (اخیر)') + ': <b>' + faNum(Math.round(c.spd)) + '</b></span>' 
         + '<span class="stat">بهترین ویدیوی ۳ ماه اخیر: <b>' + (top ? faNum(multFmt(top.m || 0)) : '—') + '</b> میانه' + (top && c.top_in_window === false ? ' (خارج از پنجره‌ی ' + faNum(c.window_n != null ? c.window_n : c.repOf) + ' آپلود اخیر)' : '') + '</span>'
     + '<span class="stat">تکرار انفجار در ' + faNum(c.window_n != null ? c.window_n : c.repOf) + ' آپلود اخیر: <b>' + faNum(c.rep) + ' از ' + faNum(c.repOf) + '</b>' + (c.best_in_window != null ? ' (بهترین داخل پنجره: ' + faNum(multFmt(c.best_in_window)) + ' میانه)' : '') + '</span>'

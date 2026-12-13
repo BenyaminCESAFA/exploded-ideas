@@ -1631,18 +1631,30 @@
             qs.used_total / (qs.limit_total || 20000) * 100);
           const hrs = Math.floor((qs.minutes_to_reset || 0) / 60);
           const mins = (qs.minutes_to_reset || 0) % 60;
-          quotaEl.textContent = fa(qs.used_total) + ' از ' +
-            fa(qs.limit_total || 20000) + ' واحد (' +
-            fa(Math.round(pctQ)) + '٪) • کلید۱ ' + fa(qs.key1_used || 0) +
-            ' • کلید۲ ' + fa(qs.key2_used || 0) + ' • ' +
-            (qs.mode || 'PACING') + ' • ریست تا ' + fa(hrs) + 'س ' +
-            fa(mins) + 'د';
+          // Clear stacked lines; every number bidi-isolated so RTL
+          // ordering never scrambles labels and values.
+          const bdi = (v) => '<bdi>' + v + '</bdi>';
+          quotaEl.style.display = 'block';
+          quotaEl.style.flexBasis = '100%';
+          quotaEl.style.textAlign = 'right';
+          quotaEl.style.lineHeight = '1.9';
+          quotaEl.innerHTML =
+            '<div>مصرف امروز: ' + bdi(fa(qs.used_total)) + ' از ' +
+              bdi(fa(qs.limit_total || 20000)) + ' واحد (' +
+              bdi(fa(Math.round(pctQ)) + '٪') + ')</div>' +
+            '<div>کلید ' + bdi(fa(1)) + ': ' + bdi(fa(qs.key1_used || 0)) +
+              ' • کلید ' + bdi(fa(2)) + ': ' +
+              bdi(fa(qs.key2_used || 0)) + '</div>' +
+            '<div>حالت: <bdi dir="ltr">' + (qs.mode || 'PACING') +
+              '</bdi> • ریست تا ' + bdi(fa(hrs)) + ' ساعت و ' +
+              bdi(fa(mins)) + ' دقیقه</div>';
           const bar = document.querySelector('.quota-bar-fill');
           if (bar) bar.style.width = pctQ + '%';
         } else if (quotaEl && quota.searches_used != null) {
-          quotaEl.textContent = 'جستجو ' + fa(quota.searches_used) + ' از ' +
-            fa(quota.searches_limit || 200) + ' • ' +
-            fa(appData.meta.quota_units) + ' واحد';
+          quotaEl.innerHTML = 'جستجو <bdi>' + fa(quota.searches_used) +
+            '</bdi> از <bdi>' + fa(quota.searches_limit || 200) +
+            '</bdi> • <bdi>' + fa(appData.meta.quota_units) +
+            '</bdi> واحد';
         }
       } catch (e) {
         // Local file preview keeps the design's fallback data; on the

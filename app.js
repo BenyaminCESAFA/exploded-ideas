@@ -2337,3 +2337,149 @@ syncSaveButtons();
 ;
 (function(){try{var dv=document.getElementById("dataVersionLine");if(dv&&typeof LIVE!=="undefined"&&LIVE.generated_at){dv.textContent="نسخه‌ی داده‌ی این صفحه: اسنپ‌شات واحد "+LIVE.generated_at.slice(0,16).replace("T"," ")+" UTC — همه‌ی تب‌ها از همین نسخه می‌خوانند.";}}catch(e){}})();
 (function(){try{var ageH=(Date.now()-SCAN_DATE.getTime())/3600000;if(ageH>24){var b=document.createElement("div");b.setAttribute("dir","rtl");b.style.cssText="background:#5a1f1f;color:#ffd7d7;padding:10px 14px;font-size:13px;text-align:center";b.textContent="⚠️ داده‌ی اسکن بیش از ۲۴ ساعت قدیمی است؛ سن ویدیوها با تاریخ امروز حساب می‌شود ولی رتبه‌بندی ممکن است کهنه باشد.";document.body.insertBefore(b,document.body.firstChild);}}catch(e){}})();
+;
+
+/* cleanup-20261213: 5-tab nav + sub-tabs + tiered section +
+   one-line status + niches Tier-1 hide. DOM moves only. */
+(function(){
+  var main = document.querySelector("main");
+  function faNum(x){ return String(x).replace(/[0-9]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[d];}); }
+  function fmtFull(n){ return faNum(Number(n||0).toLocaleString("en-US")); }
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function bdi(s){ return "<bdi>"+esc(s)+"</bdi>"; }
+  function multFmt(m){ return faNum(m>=100?Math.round(m):Math.round(m*10)/10)+"×"; }
+  function aiChip(d){ return d&&d.ai===true?'<span class="repeat-badge single">AI</span>':''; }
+  function haptic(){ try{ var tg=window.Telegram&&window.Telegram.WebApp;
+    if(tg&&tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light"); }catch(e){} }
+  function mkView(id){ var v=document.createElement("div"); v.className="view"; v.id="view-"+id; main.appendChild(v); return v; }
+  var vLive = mkView("live"), vWaves = mkView("waves");
+  ["liveSection","radarSection","weekBestSection"].forEach(function(id){
+    var el=document.getElementById(id); if(el) vLive.appendChild(el); });
+  ["topicWavesSection","wavesSection"].forEach(function(id){
+    var el=document.getElementById(id); if(el) vWaves.appendChild(el); });
+  /* one-line status bar at top of live view */
+  var status=document.createElement("div"); status.className="status-line"; status.id="statusLine";
+  vLive.insertBefore(status, vLive.firstChild);
+  function fillStatus(){
+    try{
+      var st=(typeof LIVE!=="undefined"&&LIVE.stats)||{};
+      var mins=null;
+      if(typeof LIVE!=="undefined"&&LIVE.generated_at)
+        mins=Math.max(0,Math.round((Date.now()-new Date(LIVE.generated_at).getTime())/60000));
+      status.innerHTML='<span class="dot-live"></span><span>دیتاسنتر زنده'
+        +(st.videos_tracked?' • '+faNum(fmtFull(st.videos_tracked)).replace(/,/g,'٬')+' ویدیو زیر نظر':'')
+        +(st.channels_under_radar?' • '+faNum(st.channels_under_radar)+' کانال زیر رادار':'')
+        +(mins!=null?' • سینک '+faNum(mins)+' دقیقه پیش':'')+'</span>';
+    }catch(e){}
+  }
+  fillStatus();
+  /* tiered section (3-degree) at top of live view, after status */
+  var tierSec=document.createElement("section");
+  tierSec.className="radar-section"; tierSec.id="tieredSection";
+  tierSec.innerHTML='<div class="live-head"><h2 class="live-title">🔥 شکار ۳ درجه‌ای لانگ‌فرم</h2></div>'
+    +'<div class="tier-switch" role="tablist" aria-label="درجه‌های شکار">'
+    +'<button type="button" data-tier="tier1" aria-pressed="true">🔥 درجه ۱<span class="tc" id="tc-tier1"></span></button>'
+    +'<button type="button" data-tier="tier2" aria-pressed="false">⚡ درجه ۲<span class="tc" id="tc-tier2"></span></button>'
+    +'<button type="button" data-tier="tier3" aria-pressed="false">💎 درجه ۳<span class="tc" id="tc-tier3"></span></button></div>'
+    +'<div class="live-grid" id="tieredGrid"></div>';
+  vLive.insertBefore(tierSec, status.nextSibling);
+  var curTier="tier1", nonAiOnly=false;
+  function renderTiered(){
+    var tv=(window.__DATA__&&window.__DATA__.TIERED_VIDEOS)||null;
+    var grid=document.getElementById("tieredGrid"); if(!grid) return;
+    ["tier1","tier2","tier3"].forEach(function(t){
+      var el=document.getElementById("tc-"+t);
+      if(el) el.textContent=tv?faNum((tv[t]||[]).length)+" ویدیو":"";
+    });
+    var items=((tv&&tv[curTier])||[]).filter(function(d){ return !nonAiOnly||d.ai!==true; });
+    if(!items.length){ grid.innerHTML='<p style="color:var(--muted);font-size:13.5px;margin:0">در این درجه فعلاً ویدیویی نیست.</p>'; return; }
+    grid.innerHTML=items.map(function(d){
+      var thumb=d.thumbnail||("https://i.ytimg.com/vi/"+d.video_id+"/hqdefault.jpg");
+      var ai=d.ai===true?aiChip(d):(d.ai==null?'<span class="repeat-badge single">❔ نامشخص</span>':'');
+      var vs=(d.views_subs!=null)?'<span class="stat">V/S <b class="num">'+faNum(String(Math.round(d.views_subs*10)/10).replace(".", "٫"))+'×</b></span>':'';
+      var mult=(d.multiple!=null&&d.multiple>0)?'<span class="stat"><b class="num">'+multFmt(d.multiple)+'</b> میانه</span>':'';
+      return '<button class="live-card" type="button" data-open="'+d.video_id+'" aria-label="تماشا در یوتیوب: '+esc(d.title)+'">'
+        +'<span class="lthumb"><img src="'+esc(thumb)+'" alt="تامبنیل: '+esc(d.title)+'" loading="lazy" onerror="thumbErr(this)" /></span>'
+        +'<span class="lscore">⚡ '+faNum(fmtFull(Math.round(d.vph)))+' VPH</span>'
+        +'<span class="lbody"><span class="ltitle">'+esc(d.title)+'</span>'
+        +'<span class="lchan">'+bdi(d.channel)+' '+ai+'</span>'
+        +'<span class="live-stats"><span class="stat"><b>'+faNum(fmtFull(d.views)).replace(/,/g,"٬")+'</b> بازدید</span>'+vs+mult+'</span>'
+        +'</span></button>';
+    }).join("");
+  }
+  tierSec.querySelector(".tier-switch").addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("[data-tier]"):null; if(!b) return;
+    curTier=b.getAttribute("data-tier");
+    tierSec.querySelectorAll("[data-tier]").forEach(function(x){
+      x.setAttribute("aria-pressed",x===b?"true":"false"); });
+    renderTiered(); if(typeof haptic==="function") haptic();
+  });
+  renderTiered();
+  /* sub-tabs: tools -> niches/keywords/competitors/tools ;
+     mine -> ideas/saved */
+  var SUB={tools:[["niches","نیچ‌های برتر"],["keywords","کلمات کلیدی"],
+                  ["competitors","رقیب‌های من"],["tools","ابزارها"]],
+           mine:[["ideas","ایده‌ها"],["mine","ذخیره‌شده‌ها"]]};
+  var curSub={tools:"niches",mine:"ideas"};
+  var LEGACY={niches:"tools",keywords:"tools",competitors:"tools",
+              ideas:"mine"};
+  function subBar(tab){
+    var bar=document.createElement("div"); bar.className="subtab-bar";
+    bar.setAttribute("role","tablist");
+    bar.innerHTML=SUB[tab].map(function(s){
+      return '<button type="button" data-sub="'+s[0]+'" aria-pressed="'
+        +(curSub[tab]===s[0])+'">'+s[1]+'</button>'; }).join("");
+    bar.addEventListener("click",function(e){
+      var b=e.target.closest?e.target.closest("[data-sub]"):null;
+      if(!b) return; curSub[tab]=b.getAttribute("data-sub");
+      showTab(tab); if(typeof haptic==="function") haptic();
+    });
+    return bar;
+  }
+  var bars={};
+  function showTab(tab){
+    var target=(tab==="tools"||tab==="mine")?curSub[tab]:tab;
+    document.querySelectorAll(".view").forEach(function(v){
+      v.classList.toggle("active",v.id==="view-"+target); });
+    document.querySelectorAll(".bnav [data-nav]").forEach(function(b){
+      b.setAttribute("aria-pressed",
+        b.getAttribute("data-nav")===tab?"true":"false"); });
+    if(SUB[tab]){
+      var host=document.getElementById("view-"+target);
+      if(host&&!bars[tab]) bars[tab]=subBar(tab);
+      if(host&&bars[tab]){
+        bars[tab].querySelectorAll("[data-sub]").forEach(function(x){
+          x.setAttribute("aria-pressed",
+            x.getAttribute("data-sub")===curSub[tab]?"true":"false"); });
+        host.insertBefore(bars[tab],host.firstChild);
+      }
+    }
+    window.scrollTo(0,0);
+  }
+  window.__showTab=showTab;
+  document.querySelector(".bnav").addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("[data-nav]"):null;
+    if(!b) return;
+    e.stopPropagation();
+    var tab=b.getAttribute("data-nav");
+    try{ history.pushState(null,"","#"+tab); }catch(err){}
+    showTab(tab); if(typeof haptic==="function") haptic();
+  },true);
+  function route(){
+    var hsh=(location.hash||"").replace("#","");
+    if(LEGACY[hsh]){ curSub[LEGACY[hsh]]=hsh; showTab(LEGACY[hsh]); }
+    else if(["live","waves","channels","mine","tools"].indexOf(hsh)>=0) showTab(hsh);
+    else showTab("live");
+  }
+  window.addEventListener("hashchange",route);
+  route();
+  /* niches reference: hide non-Tier1 / #shorts entries in UI */
+  var NONLATIN=/[\u0370-\u03FF\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0900-\u097F\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/;
+  ["nicheGrid","pendingGrid"].forEach(function(id){
+    var g=document.getElementById(id); if(!g) return;
+    Array.prototype.forEach.call(g.children,function(card){
+      var t=(card.textContent||"").replace(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/g,"");
+      if(NONLATIN.test(t)) card.style.display="none";
+    });
+  });
+})();

@@ -680,6 +680,41 @@ function renderRadar(){
   }
 }
 renderRadar();
+
+/* ---------- WEEK BEST: قوی‌ترین انفجارهای هفته (2026-12-13) ---------- */
+function renderWeekBest(){
+  var grid = document.getElementById("weekBestGrid");
+  if(!grid) return;
+  var wb = (window.__DATA__ && window.__DATA__.WEEK_BEST) || null;
+  var note = document.getElementById("weekBestNote");
+  if(note && wb && wb.formula_fa) note.textContent = wb.formula_fa;
+  var items = (wb && wb.items) || [];
+  if(!items.length){
+    grid.innerHTML = '<p style="color:var(--muted);font-size:13.5px;margin:0">این هفته هنوز انفجار لانگ‌فرمِ تأییدشده‌ای نیست.</p>';
+    return;
+  }
+  grid.innerHTML = items.map(function(d){
+    var thumb = d.thumbnail || ("https://i.ytimg.com/vi/" + d.video_id + "/hqdefault.jpg");
+    var ai = d.ai === true ? aiChip(d)
+      : (d.ai == null ? '<span class="repeat-badge single" title="وضعیت AI هنوز تأیید نشده">❔ AI نامشخص</span>' : '');
+    var mult = (d.multiple != null && d.multiple > 0)
+      ? '<span class="stat"><b class="num">' + multFmt(d.multiple) + '</b> میانه‌ی کانال</span>'
+      : '<span class="stat">ضریب: —</span>';
+    var age = (d.video_age_days != null)
+      ? '<span class="found-badge">' + faNum(String(Math.round(d.video_age_days * 10) / 10).replace(".", "٫")) + ' روز پیش</span>' : '';
+    return '<button class="live-card" type="button" data-open="' + d.video_id + '" aria-label="تماشا در یوتیوب: ' + esc(d.title) + '">'
+      + '<span class="lthumb"><img src="' + esc(thumb) + '" alt="تامبنیل: ' + esc(d.title) + '" loading="lazy" onerror="thumbErr(this)" /></span>'
+      + '<span class="lscore" title="رتبه‌ی هفته">#' + faNum(d.rank) + '</span>'
+      + '<span class="lbody">'
+      + '<span class="ltitle">' + esc(d.title) + '</span>'
+      + '<span class="lchan">' + bdi(d.channel) + ' ' + ai + '</span>'
+      + '<span class="live-badges">' + age + '</span>'
+      + '<span class="live-stats"><span class="stat"><b>' + faNum(fmtFull(d.views)).replace(/,/g,"٬") + '</b> بازدید</span>'
+      + '<span class="stat vel">⚡ +' + faNum(fmtFull(Math.round(d.vph))).replace(/,/g,"٬") + ' بازدید/ساعت</span>' + mult + '</span>'
+      + '</span></button>';
+  }).join("");
+}
+renderWeekBest();
 (function(){
   var el = document.getElementById("freshNoteIdeas");
   if(el && (FRESH_EXCLUDED.old || FRESH_EXCLUDED.noDate)){

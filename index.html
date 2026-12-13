@@ -1452,7 +1452,8 @@
             seen.add(v.video_id);
             videos.push({
               id: v.video_id, tier: tier,
-              title: esc(v.title), channel: esc(v.channel),
+              title: esc(v.title), title_fa: esc(v.title_fa || ''),
+              channel: esc(v.channel),
               views: Number(v.views) || 0,
               vph: Math.round(Number(v.vph) || 0),
               vs: Math.round((Number(v.views_subs) || 0) * 10) / 10,
@@ -1486,6 +1487,7 @@
               role: i === 0 ? 'originator' : 'follower',
               lag: i === 0 ? 'شروع‌کننده' : '+' + fa(v.lag_days, 1) + ' روز',
               channel: esc(v.channel), title: esc(v.title),
+              title_fa: esc(v.title_fa || ''),
               views: Number(v.views) || 0,
               vs: Math.round((Number(v.views_subs) || 0) * 10) / 10,
               ai_status: aiStatus(v.ai),
@@ -1547,6 +1549,8 @@
           return {
             id: id,
             title: base.title ? esc(base.title) : (t.title || esc(iv.title || '')),
+            title_fa: base.title_fa ? esc(base.title_fa)
+              : (t.title_fa || esc(iv.title_fa || '')),
             channel: base.channel ? esc(base.channel) : (t.channel || esc(iv.channel || '')),
             views: views,
             vph: t.vph || (spark.length ? Math.round(spark[spark.length - 1]) : 0),
@@ -1566,7 +1570,8 @@
           if (!b || !b.video_id || savedSeen.has(b.video_id)) return;
           savedSeen.add(b.video_id);
           savedVideos.push(enrichSaved(b.video_id, {
-            title: b.title, channel: b.channel, views: b.views,
+            title: b.title, title_fa: b.title_fa,
+            channel: b.channel, views: b.views,
             thumbnail: b.thumbnail, url: b.url,
             age: '💾 ' + (b.saved_rel_fa || 'ذخیره‌شده از تلگرام')
           }));
@@ -1662,7 +1667,10 @@
             <span class="thumb-badge badge-duration tabular">${v.duration}</span>
           </a>
           <div class="card-body">
-            <a href="${v.url}" target="_blank" rel="noopener" class="video-title ltr-title">${v.title}</a>
+            ${v.title_fa
+              ? `<a href="${v.url}" target="_blank" rel="noopener" class="video-title" dir="rtl" style="text-align:right; font-family:'Vazirmatn',sans-serif;">${v.title_fa}</a>
+            <div dir="ltr" style="font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left;">${v.title}</div>`
+              : `<a href="${v.url}" target="_blank" rel="noopener" class="video-title ltr-title">${v.title}</a>`}
             <div class="channel-row">
               <div class="channel-name-wrap">
                 <span class="channel-name">${v.channel}</span>
@@ -1691,7 +1699,7 @@
       const q = state.search.trim().toLowerCase();
       const base = appData.videos.filter(v => {
         if (state.nonAiOnly && v.ai_status !== 'non_ai') return false;
-        if (q && !(v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q))) return false;
+        if (q && !(v.title.toLowerCase().includes(q) || (v.title_fa || '').includes(q) || v.channel.toLowerCase().includes(q))) return false;
         return true;
       });
 
@@ -1712,7 +1720,7 @@
       const q = state.search.trim().toLowerCase();
       let list = appData.waves.filter(w => {
         if (state.waveStatus !== 'ALL' && w.status !== state.waveStatus) return false;
-        if (q && !(w.title_fa.toLowerCase().includes(q) || w.hook.toLowerCase().includes(q) || w.videos.some(v => v.title.toLowerCase().includes(q)))) return false;
+        if (q && !(w.title_fa.toLowerCase().includes(q) || w.hook.toLowerCase().includes(q) || w.videos.some(v => v.title.toLowerCase().includes(q) || (v.title_fa || '').includes(q)))) return false;
         return true;
       });
 
@@ -1747,7 +1755,10 @@
                     <strong style="color:#E5E7EB;">${v.channel}</strong>
                     ${aiBadgeHtml(v.ai_status)}
                   </div>
-                  <div class="timeline-title ltr-title">${v.title}</div>
+                  ${v.title_fa
+                    ? `<div class="timeline-title" dir="rtl" style="text-align:right; font-family:'Vazirmatn',sans-serif;">${v.title_fa}</div>
+                  <div dir="ltr" style="font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left;">${v.title}</div>`
+                    : `<div class="timeline-title ltr-title">${v.title}</div>`}
                   <div class="timeline-stats tabular">
                     <span>${fmtCompact(v.views)} بازدید</span>
                     <span>•</span>

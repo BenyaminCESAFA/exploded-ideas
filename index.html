@@ -1603,7 +1603,7 @@
         const stats = (raw.LIVE && raw.LIVE.stats) || {};
         appData = {
           meta: {
-            total_videos: Number(stats.videos_tracked) || videos.length,
+            total_videos: videos.length, // displayed ideas only, not DB tracked total
             active_channels: Number(stats.channels_under_radar) || channels.length,
             quota_searches: Number(quota.searches_used) || 0,
             quota_max: Number(quota.searches_limit) || 200,
@@ -1615,8 +1615,8 @@
         };
 
         const liveEl = document.getElementById('liveStatusText');
-        if (liveEl && stats.videos_tracked) {
-          liveEl.textContent = 'زنده • ' + fa(stats.videos_tracked) + ' ویدیو';
+        if (liveEl) {
+          liveEl.textContent = 'زنده • ' + fa(videos.length) + ' ایده';
         }
         const quotaEl = document.getElementById('quotaText');
         if (quotaEl && quota.searches_used != null) {

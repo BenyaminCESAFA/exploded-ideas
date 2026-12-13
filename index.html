@@ -1129,6 +1129,74 @@
   main{padding-top:4px!important}
 }
 </style>
+
+<style id="design-system-20261213">
+/* Design system merge 2026-12-13 (frontend only) */
+:root{
+  --bg-canvas:#0B0F17; --bg-surface:#111827; --bg-elevated:#1A2234;
+  --hairline:rgba(255,255,255,.08);
+  --text:#F3F4F6; --muted:#9CA3AF;
+  --emerald:#10B981; --amber:#F59E0B; --blue:#3B82F6; --violet:#8B5CF6;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg-canvas)!important;color:var(--text);
+  font-family:Vazirmatn,system-ui,sans-serif;font-weight:400}
+h1,h2,h3,.live-title{font-weight:700}
+.stat,.num,.lscore,.tier-switch .tc,.status-line{font-variant-numeric:tabular-nums}
+.ltitle,.kv-title{dir:ltr;direction:ltr;text-align:left;unicode-bidi:plaintext;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* header: single sleek bar */
+header.topbar{background:rgba(11,15,23,.92)!important;backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--hairline)!important}
+.brand h1 span{color:var(--blue)!important}
+.brand .flame{background:var(--blue)!important}
+/* cards */
+.live-card{background:var(--bg-surface)!important;border:1px solid var(--hairline)!important;
+  border-radius:14px!important;padding:12px!important;gap:12px!important;
+  transition:transform .15s ease,border-color .15s ease}
+.live-card:active{transform:scale(.98)}
+.live-card .lthumb img{border-radius:10px!important;aspect-ratio:16/9;object-fit:cover}
+.lscore,.live-card .lscore{background:rgba(0,0,0,.72)!important;backdrop-filter:blur(6px);
+  padding:3px 7px!important;border-radius:6px!important;white-space:nowrap!important;
+  color:var(--amber)!important;border:1px solid var(--hairline);font-weight:700}
+.live-stats{display:flex;flex-wrap:nowrap;gap:10px;overflow:hidden;
+  font-variant-numeric:tabular-nums;color:var(--muted)}
+.live-stats .stat{white-space:nowrap}
+.live-stats .stat.vel{color:var(--emerald)!important}
+.kind-badge,.repeat-badge{background:rgba(59,130,246,.13)!important;color:var(--blue)!important;
+  border:1px solid rgba(59,130,246,.25)!important;white-space:nowrap}
+.repeat-badge.single{background:rgba(139,92,246,.13)!important;color:var(--violet)!important;
+  border-color:rgba(139,92,246,.3)!important}
+/* tier switch + subtabs as scroll pills */
+.tier-switch{display:flex!important;overflow-x:auto;scrollbar-width:none;gap:8px}
+.tier-switch::-webkit-scrollbar{display:none}
+.tier-switch button{flex:1 0 auto;background:var(--bg-surface);border:1px solid var(--hairline);
+  color:var(--muted);border-radius:999px;transition:transform .15s ease,border-color .15s ease}
+.tier-switch button:active{transform:scale(.98)}
+.tier-switch button[aria-pressed="true"]{background:rgba(245,158,11,.14)!important;
+  color:var(--amber)!important;border-color:rgba(245,158,11,.4)!important}
+.subtab-bar button[aria-pressed="true"]{background:rgba(59,130,246,.15)!important;
+  color:var(--blue)!important;border-color:rgba(59,130,246,.4)!important}
+.subtab-bar button{transition:transform .15s ease,border-color .15s ease}
+.subtab-bar button:active{transform:scale(.98)}
+/* bottom nav frosted glass, strictly 5 */
+.bnav{background:rgba(11,15,23,.85)!important;backdrop-filter:blur(12px);
+  border-top:1px solid var(--hairline)!important;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.bnav-in{grid-template-columns:repeat(5,1fr)!important}
+.bnav button{color:var(--muted);transition:transform .15s ease,color .15s ease}
+.bnav button:active{transform:scale(.98)}
+.bnav button[aria-pressed="true"]{color:var(--blue)!important}
+.bnav button[aria-pressed="true"] svg{fill:var(--blue)!important}
+.status-line .dot-live{background:var(--emerald)}
+.info-box,.live-status{background:var(--bg-elevated)!important;border-color:var(--hairline)!important}
+.empty{color:var(--muted);text-align:center;padding:28px 16px}
+@media (max-width:640px){
+  .live-grid{grid-template-columns:1fr!important;gap:12px}
+  .live-card .lthumb{flex:0 0 128px;width:128px}
+  .live-card .lthumb img{width:128px}
+}
+</style>
 </head>
 <body>
 

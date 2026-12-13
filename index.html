@@ -1078,7 +1078,7 @@
           <div class="brand-title">ایده‌های <span>منفجرشده</span></div>
           <div class="brand-status tabular">
             <span class="live-dot"></span>
-            <span id="liveStatusText">زنده • ۳,۳۴۳ ویدیو</span>
+            <span id="liveStatusText">زنده</span>
           </div>
         </div>
       </a>
@@ -1252,7 +1252,7 @@
     // NOTE FOR AGENT: Connect ./data.json in loadAppData() below without changing CSS/HTML!
     // =========================================================================
     const FALLBACK_DATA = {
-      meta: { total_videos: 3343, active_channels: 91, quota_searches: 26, quota_max: 200, quota_units: 2715 },
+      meta: { total_videos: 0, active_channels: 0, quota_searches: 0, quota_max: 200, quota_units: 0 },
       videos: [
         {
           id: "v1", tier: 1,
@@ -1622,8 +1622,8 @@
             Number(stats.videos_tracked) || videos.length;
           const totalC = Number(qs.total_channels) ||
             Number(stats.channels_tracked) || channels.length;
-          liveEl.textContent = fa(totalV) + ' ویدیو زیر نظر • ' +
-            fa(totalC) + ' کانال';
+          liveEl.textContent = 'زنده • ' + fa(videos.length) + ' ایده • ' +
+            fa(totalV) + ' ویدیو زیر نظر • ' + fa(totalC) + ' کانال';
         }
         const quotaEl = document.getElementById('quotaText');
         if (quotaEl && qs.used_total != null) {

@@ -2078,6 +2078,47 @@ function renderEntrySection(){
     + '</div>' + '<div class="entry-sub"><b>رجیستری نیچ‌های تیم:</b> ' + (TIM_SCORES.registry || []).map(function(r){ return esc(r.name) + (r.course_score != null ? ' (نمره‌ی دوره‌ی تیم: ' + timFa(r.course_score) + '/۱۰)' : ''); }).join('، ') + ' — منبع: تیم؛ در انتظار راستی‌آزمایی فیس‌لس پنل. ادعای تیم درباره‌ی دو برابر شدن آستانه‌ی مانیتایز در ۲۰۲۷: راستی‌آزمایی نشده و به‌عنوان قانون اعمال نمی‌شود.</div>';
   el.querySelectorAll(".q-more").forEach(function(b){ b.addEventListener("click", function(){ var q = b.closest(".quad"); var ex2 = q.classList.toggle("expanded"); b.textContent = ex2 ? "بستن ▴" : ("+" + faNum(q.querySelectorAll(".q-extra").length) + " نیچ دیگر ▾"); }); });
 }
+
+function renderTopicWaves(){
+  var el = document.getElementById("topicWavesSection");
+  if(!el) return;
+  var tw = (window.__DATA__ && window.__DATA__.TOPIC_WAVES) || null;
+  var list = (tw && tw.waves) || [];
+  if(!list.length){ el.style.display = "none"; return; }
+  var badge = {EARLY:["tw-early","🔥 EARLY — الان بساز"],
+               ACTIVE:["tw-active","⚡ ACTIVE — در حال رشد"],
+               MATURE:["tw-mature","🧊 MATURE — درس بسته‌بندی"]};
+  var order = {EARLY:0, ACTIVE:1, MATURE:2};
+  list = list.slice().sort(function(a,b){
+    return (order[a.status]-order[b.status]) || (b.wave_score-a.wave_score);
+  });
+  var cards = list.map(function(w){
+    var b = badge[w.status] || badge.MATURE;
+    var sat = (w.saturation_ratio == null) ? "—" : faNum(w.saturation_ratio);
+    var tl = (w.timeline || []).map(function(t){
+      var role = t.role === "originator"
+        ? '<span class="tw-role">شروع‌کننده</span>'
+        : '<span class="tw-role follower">دنباله‌رو +' + faNum(t.lag_days) + ' روز</span>';
+      var vs = (t.views_subs == null) ? "" : ' • بازدید/ساب ' + faNum(t.views_subs) + '×';
+      return '<li><img class="tw-thumb" loading="lazy" src="' + esc(t.thumbnail || "") + '" alt="">'
+        + '<div class="tw-tl-body"><span class="tw-chan">' + bdi(t.channel) + '</span> ' + role + ' ' + aiChip(t)
+        + '<a class="tw-vtitle" href="' + esc(t.url || "#") + '" target="_blank" rel="noopener">' + esc(t.title) + '</a>'
+        + '<div class="tw-stats">' + faNum(fmt(t.views)) + ' بازدید' + vs + '</div></div></li>';
+    }).join("");
+    return '<div class="tw-card"><div class="tw-head"><div>'
+      + '<p class="tw-title">🌊 ' + esc(w.wave_title_fa) + '</p>'
+      + '<span class="tw-badge ' + b[0] + '">' + b[1] + '</span></div>'
+      + '<div class="tw-score"><b>' + faNum(w.wave_score) + '</b><span>امتیاز موج</span></div></div>'
+      + (w.core_hook ? '<p class="tw-hook">' + esc(w.core_hook) + '</p>' : '')
+      + '<p class="tw-meta"><b>' + faNum(w.channel_count) + ' کانال مستقل</b> • نسبت ریزش ویو نفر آخر به اول: <b>' + sat + '</b></p>'
+      + '<ol class="tw-timeline">' + tl + '</ol></div>';
+  }).join("");
+  var c = tw.counts || {};
+  el.innerHTML = '<h3>🌊 موج‌های تأییدشده‌ی ایده</h3>'
+    + '<p class="tw-sub">یک ایده‌ی دقیق که دست‌کم ۲ کانال مستقل در کمتر از ۱۰ روز تکرارش کرده‌اند و ترکیده — قبل از اشباع بازار. '
+    + '🔥 زودهنگام ' + faNum(c.EARLY || 0) + ' • ⚡ فعال ' + faNum(c.ACTIVE || 0) + ' • 🧊 کهنه ' + faNum(c.MATURE || 0) + '</p>'
+    + cards;
+}
 function renderWavesSection(){
   var el = document.getElementById("wavesSection");
   if(!el || typeof WAVES_14D === "undefined") return;
@@ -2272,6 +2313,7 @@ function renderPending(){
 /* ---------- init ---------- */
 renderBpStrip();
 renderEntrySection();
+renderTopicWaves();
 renderWavesSection();
 renderChannels();
 renderNiches();

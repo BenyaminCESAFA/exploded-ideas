@@ -965,6 +965,33 @@
   }
   .wave-ex .wx-t{display:block; font-family:"Roboto","Vazirmatn",sans-serif; direction:ltr; text-align:left; font-size:12px; line-height:1.45; color:#cfe2ff}
   .wave-ex .wx-m{display:block; font-size:11.5px; color:var(--muted); margin-top:2px}
+
+  /* ---------- 🌊 Topic Wave Detector (phase 2) ---------- */
+  .tw-section{margin:0 0 16px;border:1px solid rgba(255,255,255,.07);border-radius:16px;background:#131822;padding:14px}
+  .tw-section h3{margin:0 0 4px;font-size:16px}
+  .tw-sub{font-size:12.5px;color:#9CA3AF;line-height:1.9;margin:0 0 12px}
+  .tw-card{background:#1A2130;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:14px;margin:0 0 12px;min-width:0}
+  .tw-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .tw-title{font-size:15px;font-weight:900;margin:0;line-height:1.7;overflow-wrap:anywhere}
+  .tw-score{flex:0 0 auto;text-align:center;background:#131822;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:6px 10px}
+  .tw-score b{display:block;font-size:18px;font-variant-numeric:tabular-nums;color:#F3F4F6}
+  .tw-score span{font-size:10.5px;color:#9CA3AF}
+  .tw-badge{display:inline-block;font-size:11.5px;font-weight:900;padding:3px 10px;border-radius:999px;margin-top:6px}
+  .tw-early{color:#F59E0B;background:rgba(245,158,11,.14)}
+  .tw-active{color:#10B981;background:rgba(16,185,129,.14)}
+  .tw-mature{color:#9CA3AF;background:rgba(156,163,175,.14)}
+  .tw-hook{font-size:12.5px;color:#9CA3AF;line-height:1.9;margin:8px 0 0}
+  .tw-meta{font-size:12px;color:#9CA3AF;margin:6px 0 0;font-variant-numeric:tabular-nums}
+  .tw-meta b{color:#F3F4F6}
+  .tw-timeline{margin:12px 0 0;padding:0;list-style:none}
+  .tw-timeline li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);min-width:0}
+  .tw-thumb{flex:0 0 84px;width:84px;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#0B0E14}
+  .tw-tl-body{min-width:0;flex:1}
+  .tw-chan{font-size:13px;font-weight:900;overflow-wrap:anywhere}
+  .tw-role{font-size:11px;font-weight:900;color:#3B82F6}
+  .tw-role.follower{color:#9CA3AF}
+  .tw-vtitle{display:block;font-family:"Roboto","Vazirmatn",sans-serif;direction:ltr;text-align:left;font-size:12px;line-height:1.45;color:#cfe2ff;overflow-wrap:anywhere;text-decoration:none}
+  .tw-stats{font-size:11.5px;color:#9CA3AF;font-variant-numeric:tabular-nums;margin-top:2px}
   @media (max-width:560px){
     .waves-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .entry-row .e-scorebox{flex-basis:76px}
@@ -1452,6 +1479,7 @@
     <div class="niche-stats" id="nicheStats"></div>
     <div class="picks-strip" id="picksStrip" hidden></div>
     <section class="entry-section" id="entrySection" aria-label="شاخص ورود کانال صفرساب و ماتریس ورود"></section>
+    <section class="tw-section" id="topicWavesSection" aria-label="موج‌های تأییدشده‌ی ایده"></section>
     <section class="waves-section" id="wavesSection" aria-label="موج‌های در حال شکل‌گیری ۱۴ روز اخیر"></section>
     <div class="niche-tools">
       <div class="search" role="search">

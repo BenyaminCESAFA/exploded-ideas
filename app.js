@@ -110,7 +110,10 @@ function aiChip(x){
   /* چیپ AI فقط از فلگ داده‌ی خودِ آیتم می‌آید، نه از لیست نام کانال‌ها */
   function flag(v){ return v === true || v === 1 || v === "true"; }
   var is = x === true || flag(x.ai) || flag(x.ai_labeled) || flag(x.is_ai);
-  return is ? '<span class="ai-chip" dir="ltr" title="محتوای AI باکیفیت — با برچسب AI">AI</span>' : "";
+  if(is) return '<span class="ai-chip" dir="ltr" title="محتوای AI باکیفیت — با برچسب AI">AI</span>';
+  /* صداقت حکم: ai===null صریح یعنی نامشخص، هرگز تمیز نشان داده نمی‌شود */
+  if(x && x.ai === null) return '<span class="ai-chip unknown" title="وضعیت AI هنوز تأیید نشده">❔ نامشخص</span>';
+  return "";
 }
 function watchUrl(id){ return "https://www.youtube.com/watch?v=" + id; }
 function openVideo(id){

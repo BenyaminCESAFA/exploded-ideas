@@ -1374,6 +1374,7 @@
       nonAiOnly: false,
       sortBy: 'vph',
       waveStatus: 'ALL',
+      channelView: 'young',
       search: '',
       savedIds: JSON.parse(localStorage.getItem('exploded_saved_ids') || '[]')
     };
@@ -1540,6 +1541,28 @@
             };
           });
 
+        // 👑 Giants Watchlist outliers (additive GIANT_OUTLIERS key)
+        const giants = (raw.GIANT_OUTLIERS || [])
+          .filter((g) => g && g.video_id &&
+            (g.duration_sec == null || Number(g.duration_sec) > 120))
+          .map((g) => ({
+            id: g.video_id,
+            title: esc(g.title), title_fa: esc(g.title_fa || ''),
+            channel: esc(g.channel),
+            views: Number(g.views) || 0,
+            vph: Math.round(Number(g.vph) || 0),
+            mult: g.outlier_mult == null ? null
+              : Math.round(Number(g.outlier_mult) * 100) / 100,
+            adaptation_fa: esc(g.adaptation_fa || ''),
+            duration: fmtDur(g.duration_sec != null
+              ? g.duration_sec : g.duration),
+            age: fmtAge(g.age_days != null ? g.age_days : g.age),
+            thumb: esc(g.thumb ||
+              ('https://i.ytimg.com/vi/' + g.video_id + '/hqdefault.jpg')),
+            url: esc(g.url ||
+              ('https://www.youtube.com/watch?v=' + g.video_id))
+          }));
+
         const keywords = (((raw.PACK && raw.PACK.keywords) || [])
           .map((k) => esc(typeof k === 'string' ? k : k.keyword))
           .filter(Boolean));
@@ -1611,7 +1634,7 @@
               ? quota.units_display : quota.units_used_approx) || 0
           },
           videos: videos, waves: waves, channels: channels, keywords: keywords,
-          savedVideos: savedVideos
+          savedVideos: savedVideos, giants: giants
         };
 
         // Quota Maximizer v2: live header + quota bar from quota_status.
@@ -1664,7 +1687,7 @@
         // live site a failed load shows an honest empty state instead
         // of mock numbers.
         if (location.protocol !== 'file:') {
-          appData = { meta: {}, videos: [], waves: [], channels: [], keywords: [], savedVideos: [] };
+          appData = { meta: {}, videos: [], waves: [], channels: [], keywords: [], savedVideos: [], giants: [] };
           const liveEl = document.getElementById('liveStatusText');
           if (liveEl) liveEl.textContent = '⚠️ داده بارگذاری نشد — دوباره تلاش کن';
         }
@@ -1812,8 +1835,82 @@
       `).join('') : '<div class="empty-state">موجی با این فیلتر ثبت نشده است.</div>';
     }
 
+    function renderGiantCard(g) {
+      return `
+        <article class="video-card">
+          <a href="${g.url}" target="_blank" rel="noopener" class="thumb-box">
+            <img src="${g.thumb}" alt="" loading="lazy" />
+            ${g.mult != null ? `<span class="thumb-badge badge-vph tabular">👑 ${g.mult}x میانه</span>` : ''}
+            <span class="thumb-badge badge-duration tabular">${g.duration}</span>
+          </a>
+          <div class="card-body">
+            ${g.title_fa
+              ? `<a href="${g.url}" target="_blank" rel="noopener" class="video-title" dir="rtl" style="text-align:right; font-family:'Vazirmatn',sans-serif;">${g.title_fa}</a>
+            <div dir="ltr" style="font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left;">${g.title}</div>`
+              : `<a href="${g.url}" target="_blank" rel="noopener" class="video-title ltr-title">${g.title}</a>`}
+            ${g.adaptation_fa ? `<div dir="rtl" style="margin-top:8px; padding:8px 10px; border:1px solid var(--border, rgba(255,255,255,.12)); border-radius:10px; font-size:12px; line-height:1.8; color:var(--text-secondary); font-family:'Vazirmatn',sans-serif;">💡 ${g.adaptation_fa}</div>` : ''}
+            <div class="channel-row">
+              <div class="channel-name-wrap">
+                <span class="channel-name">👑 ${g.channel}</span>
+              </div>
+              <span class="tabular" style="white-space:nowrap;">${g.age}</span>
+            </div>
+            <div class="card-footer">
+              <div class="metrics-inline tabular">
+                ${g.vph ? `<span class="metric-pill metric-vs">⚡ +${fmtCompact(g.vph)}/h</span>` : ''}
+                <span class="metric-views">${fmtCompact(g.views)} بازدید</span>
+              </div>
+              <div class="card-actions">
+                <a class="icon-btn" href="${g.url}" target="_blank" rel="noopener" title="دیدن در یوتیوب">↗</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function setChannelView(view) {
+      state.channelView = view;
+      renderChannels();
+    }
+
     function renderChannels() {
+      // 👑 2-pill switch injected by JS at the top of the channels
+      // tab (locked HTML/CSS untouched; nav stays exactly 5 tabs).
+      const section = document.getElementById('view-channels');
       const grid = document.getElementById('channelsGrid');
+      let switchBar = document.getElementById('channelViewPills');
+      if (section && grid && !switchBar) {
+        switchBar = document.createElement('div');
+        switchBar.className = 'controls-bar';
+        switchBar.innerHTML =
+          '<div class="pill-scroll" id="channelViewPills">' +
+          '<button class="pill" data-cview="young" onclick="setChannelView(\'young\')">🔥 کانال‌های جوان ترکیده</button>' +
+          '<button class="pill" data-cview="giants" onclick="setChannelView(\'giants\')">👑 شکار از غول‌ها <span class="pill-count tabular" id="countGiants">۰</span></button>' +
+          '</div>';
+        section.insertBefore(switchBar, grid);
+        const giantsGrid = document.createElement('div');
+        giantsGrid.id = 'giantsGrid';
+        giantsGrid.className = 'video-grid';
+        section.insertBefore(giantsGrid, grid.nextSibling);
+      }
+      const giants = appData.giants || [];
+      const countEl = document.getElementById('countGiants');
+      if (countEl) countEl.textContent = faNum(giants.length);
+      document.querySelectorAll('#channelViewPills [data-cview]')
+        .forEach(btn => {
+          btn.classList.toggle('active',
+            btn.dataset.cview === state.channelView);
+        });
+      const giantsGrid = document.getElementById('giantsGrid');
+      if (giantsGrid) {
+        giantsGrid.style.display =
+          state.channelView === 'giants' ? '' : 'none';
+        giantsGrid.innerHTML = giants.length
+          ? giants.map(renderGiantCard).join('')
+          : '<div class="empty-state">هنوز اوتلایری از غول‌ها شکار نشده — اسکن هر ۲ ساعت اجرا می‌شود.</div>';
+      }
+      grid.style.display = state.channelView === 'giants' ? 'none' : '';
       grid.innerHTML = appData.channels.map(c => `
         <article class="channel-card">
           <div class="channel-card-top">

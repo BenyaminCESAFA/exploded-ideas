@@ -1622,8 +1622,11 @@
             Number(stats.videos_tracked) || videos.length;
           const totalC = Number(qs.total_channels) ||
             Number(stats.channels_tracked) || channels.length;
+          const totalS = Number(qs.total_snapshots) ||
+            Number(stats.snapshots) || 0;
           liveEl.textContent = 'زنده • ' + fa(videos.length) + ' ایده • ' +
-            fa(totalV) + ' ویدیو زیر نظر • ' + fa(totalC) + ' کانال';
+            fa(totalV) + ' ویدیو زیر نظر • ' + fa(totalC) + ' کانال' +
+            (totalS ? ' • ' + fa(totalS) + ' اسنپ‌شات' : '');
         }
         const quotaEl = document.getElementById('quotaText');
         if (quotaEl && qs.used_total != null) {

@@ -1565,9 +1565,22 @@
               ('https://www.youtube.com/watch?v=' + g.video_id))
           }));
 
-        const keywords = (((raw.PACK && raw.PACK.keywords) || [])
-          .map((k) => esc(typeof k === 'string' ? k : k.keyword))
-          .filter(Boolean));
+        // «الگوهای عنوان» (2026-12-14): mined title hooks from the
+        // gated tier pool (>=2 independent channels each), shown as
+        // chips ahead of the hot keywords in the Tools tab.
+        const patternChips = (((raw.TITLE_PATTERNS &&
+          raw.TITLE_PATTERNS.patterns) || [])
+          .filter((x) => x && x.label_fa && x.channel_count >= 2)
+          .slice(0, 8)
+          .map((x) => '🧩 الگوی عنوان: ' + esc(x.label_fa) + ' — ' +
+            fa(x.channel_count) + ' کانال • ' + fa(x.video_count) +
+            ' ویدیو' + (x.median_views
+              ? ' • میانه ' + fmtCompact(x.median_views) + ' بازدید' : '') +
+            (x.ai_count ? ' • ' + fa(x.ai_count) + ' AI' : '')));
+        const keywords = patternChips.concat(
+          (((raw.PACK && raw.PACK.keywords) || [])
+            .map((k) => esc(typeof k === 'string' ? k : k.keyword))
+            .filter(Boolean)));
 
         // Saved ideas: Telegram bot saves (BOT_SAVED) plus the old
         // mini-app swipe file still in this browser's localStorage.

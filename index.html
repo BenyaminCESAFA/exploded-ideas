@@ -1521,10 +1521,17 @@
           .sort((a, b) => (Number(b.bp_score) || 0) - (Number(a.bp_score) || 0))
           .map((c) => {
             const ix = channelIndex[c.cid] || {};
+            // AI label on channel cards (audit 2026-12-15: cards
+            // carried ai in data but rendered no badge; unknown
+            // stays «❔ نامشخص», never defaulted to non-AI).
+            const chAi = c.ai != null ? c.ai : ix.ai;
+            const aiLabel = chAi === true ? '🤖 AI'
+              : (chAi === false ? 'غیر-AI' : '❔ نامشخص');
             return {
               name: esc(c.name),
               avatar: esc(c.avatar || ''),
-              niche: esc([c.cat, c.style].filter(Boolean).join(' • ')),
+              niche: esc([c.cat, c.style, aiLabel]
+                .filter(Boolean).join(' • ')),
               age: fa(Math.round(Number(c.creation_age_days != null
                 ? c.creation_age_days : c.age) || 0)) + ' روز',
               subs: fmtCompact(Number(ix.subs != null ? ix.subs : c.subs) || 0),
@@ -1548,7 +1555,12 @@
           .map((g) => ({
             id: g.video_id,
             title: esc(g.title), title_fa: esc(g.title_fa || ''),
-            channel: esc(g.channel),
+            // AI tri-state label (audit 2026-12-15: giants had no
+            // ai field/label at all; unknown = «❔ نامشخص»).
+            channel: esc(g.channel) + ' • ' +
+              (g.ai === true ? '🤖 AI'
+                : (g.ai === false ? 'غیر-AI' : '❔ نامشخص')),
+            ai_status: aiStatus(g.ai),
             views: Number(g.views) || 0,
             vph: Math.round(Number(g.vph) || 0),
             mult: g.outlier_mult == null ? null
@@ -1575,7 +1587,20 @@
             ' ویدیو' + (x.median_views
               ? ' • میانه ' + fmtCompact(x.median_views) + ' بازدید' : '') +
             (x.ai_count ? ' • ' + fa(x.ai_count) + ' AI' : '')));
-        const keywords = patternChips.concat(
+        // Tim golden-5 chips (2026-12-15): the locked design has
+        // no niches tab, so the Tim layer surfaces in Tools beside
+        // title patterns — tim10 shown, below-7.0 flagged «زیر
+        // آستانه‌ی تیم» (soft advisory, Wave-1 rule, never hidden).
+        const timChips = (((raw.TIM_SCORES &&
+          raw.TIM_SCORES.golden5) || [])
+          .slice(0, 5)
+          .map((g) => '👑 طلایی تیم: ' + esc(g.style_fa || '') +
+            ' × ' + esc(g.topic_fa || '') + ' — ' +
+            fa(g.n_channels || 0) + ' کانال • رقیب فعال ' +
+            fa(g.active_competitors || 0) + ' • نمره تیم ' +
+            fa(g.tim10 || 0, 1) +
+            (g.below_tim_threshold ? ' • ⚠️ زیر آستانه‌ی تیم' : '')));
+        const keywords = timChips.concat(patternChips).concat(
           (((raw.PACK && raw.PACK.keywords) || [])
             .map((k) => esc(typeof k === 'string' ? k : k.keyword))
             .filter(Boolean)));
@@ -1673,6 +1698,12 @@
           // Clear stacked lines; every number bidi-isolated so RTL
           // ordering never scrambles labels and values.
           const bdi = (v) => '<bdi>' + v + '</bdi>';
+          const resetBase = qs.generated_at
+            ? Date.parse(qs.generated_at) : Date.now();
+          const resetTehran = new Date(resetBase +
+            (qs.minutes_to_reset || 0) * 60000)
+            .toLocaleTimeString('fa-IR', { timeZone: 'Asia/Tehran',
+              hour: '2-digit', minute: '2-digit' });
           quotaEl.style.display = 'block';
           quotaEl.style.flexBasis = '100%';
           quotaEl.style.textAlign = 'right';
@@ -1686,7 +1717,19 @@
               bdi(fa(qs.key2_used || 0)) + '</div>' +
             '<div>حالت: <bdi dir="ltr">' + (qs.mode || 'PACING') +
               '</bdi> • ریست تا ' + bdi(fa(hrs)) + ' ساعت و ' +
-              bdi(fa(mins)) + ' دقیقه</div>';
+              bdi(fa(mins)) + ' دقیقه</div>' +
+            // Quota-aware scan notes (improvement 2026-12-15):
+            // search budget, per-cycle budget, remaining cycles
+            // and the Tehran clock time of the Pacific reset,
+            // all from quota_status (no invented numbers).
+            '<div>جستجو: ' + bdi(fa(qs.searches_used || 0)) +
+              ' از ' + bdi(fa(qs.searches_limit || 0)) +
+              ' • بودجه هر چرخه: ' + bdi(fa(qs.cycle_budget || 0)) +
+              ' واحد • چرخه باقی‌مانده: ' +
+              bdi(fa(qs.remaining_cycles || 0)) + '</div>' +
+            '<div>ریست سهمیه (تهران): ' + bdi(resetTehran) +
+              ' • سقف خودکار: ' + bdi(fa(qs.auto_cap || 0)) +
+              ' واحد</div>';
           const bar = document.querySelector('.quota-bar-fill');
           if (bar) bar.style.width = pctQ + '%';
         } else if (quotaEl && quota.searches_used != null) {

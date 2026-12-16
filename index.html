@@ -1551,7 +1551,8 @@
         // 👑 Giants Watchlist outliers (additive GIANT_OUTLIERS key)
         const giants = (raw.GIANT_OUTLIERS || [])
           .filter((g) => g && g.video_id &&
-            (g.duration_sec == null || Number(g.duration_sec) > 120))
+            (g.duration_sec == null || (Number(g.duration_sec) > 120 &&
+              Number(g.duration_sec) <= 7200)))
           .map((g) => ({
             id: g.video_id,
             title: esc(g.title), title_fa: esc(g.title_fa || ''),
@@ -1600,7 +1601,20 @@
             fa(g.active_competitors || 0) + ' • نمره تیم ' +
             fa(g.tim10 || 0, 1) +
             (g.below_tim_threshold ? ' • ⚠️ زیر آستانه‌ی تیم' : '')));
-        const keywords = timChips.concat(patternChips).concat(
+        // «روند رشد کانال‌ها» (2026-12-16): real channel-snapshot
+        // growth arrows; actual span labeled (data since 11 Dec,
+        // windows shorter than 7d say so). AI tri-state shown.
+        const growthChips = (((raw.CHANNEL_GROWTH &&
+          raw.CHANNEL_GROWTH.rising) || [])
+          .slice(0, 8)
+          .map((g) => (g.arrow || '📈') + ' رشد کانال: ' +
+            esc(g.channel) + ' +' + fa(g.pct || 0, 1) + '٪ (' +
+            fa(g.delta || 0) + ' ساب در ' + fa(g.span_days || 0, 1) +
+            ' روز • روزی ' + fa(g.per_day || 0) + ')' +
+            (g.ai === true ? ' • 🤖 AI'
+              : (g.ai === false ? '' : ' • ❔ نامشخص'))));
+        const keywords = growthChips.concat(timChips)
+          .concat(patternChips).concat(
           (((raw.PACK && raw.PACK.keywords) || [])
             .map((k) => esc(typeof k === 'string' ? k : k.keyword))
             .filter(Boolean)));

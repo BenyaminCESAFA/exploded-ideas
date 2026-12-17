@@ -1613,7 +1613,21 @@
             ' روز • روزی ' + fa(g.per_day || 0) + ')' +
             (g.ai === true ? ' • 🤖 AI'
               : (g.ai === false ? '' : ' • ❔ نامشخص'))));
-        const keywords = growthChips.concat(timChips)
+        // «روند نیچ‌ها» (2026-12-17): median per-day subs growth
+        // per style x topic niche group from real snapshots;
+        // groups need >=2 measured channels, span labeled.
+        const nicheTrendChips = (((raw.NICHE_TRENDS &&
+          raw.NICHE_TRENDS.rising) || [])
+          .slice(0, 6)
+          .map((g) => (g.arrow || '📈') + ' روند نیچ: ' +
+            esc(g.style_fa || '') + ' × ' + esc(g.topic_fa || '') +
+            ' +' + fa(g.median_pct_per_day || 0, 2) +
+            '٪/روز (میانه‌ی ' + fa(g.n_measured || 0) + ' از ' +
+            fa(g.n_channels || 0) + ' کانال در ' +
+            fa(g.span_days || 0, 1) + ' روز)' +
+            (g.ai_count ? ' • ' + fa(g.ai_count) + ' AI' : '')));
+        const keywords = nicheTrendChips.concat(growthChips)
+          .concat(timChips)
           .concat(patternChips).concat(
           (((raw.PACK && raw.PACK.keywords) || [])
             .map((k) => esc(typeof k === 'string' ? k : k.keyword))

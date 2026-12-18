@@ -1626,7 +1626,28 @@
             fa(g.n_channels || 0) + ' کانال در ' +
             fa(g.span_days || 0, 1) + ' روز)' +
             (g.ai_count ? ' • ' + fa(g.ai_count) + ' AI' : '')));
-        const keywords = nicheTrendChips.concat(growthChips)
+        // «گسترش خودکار واچ‌لیست» (2026-12-18): repeat-breakout
+        // faceless channels auto-promoted into the radar watchlist;
+        // AI tri-state shown, waiting count never hidden.
+        const autoWatchChips = (((raw.AUTO_WATCHLIST &&
+          raw.AUTO_WATCHLIST.promoted) || [])
+          .slice(0, 6)
+          .map((g) => '🎯 واچ‌لیست خودکار: ' + esc(g.channel) +
+            ' — ' + esc(g.rep_label_fa || '') + ' • ' +
+            fa(g.subs || 0) + ' ساب • سن کانال ' +
+            fa(g.age_days || 0) + ' روز' +
+            (g.ai === true ? ' • 🤖 AI'
+              : (g.ai === false ? '' : ' • ❔ نامشخص'))));
+        if (raw.AUTO_WATCHLIST && raw.AUTO_WATCHLIST.promoted_count) {
+          autoWatchChips.unshift('🎯 واچ‌لیست خودکار: ' +
+            fa(raw.AUTO_WATCHLIST.promoted_count) +
+            ' کانال تکرارپذیر وارد رادار شدن' +
+            (raw.AUTO_WATCHLIST.waiting_count
+              ? ' (' + fa(raw.AUTO_WATCHLIST.waiting_count) +
+                ' کانال دیگه در صف سقف ۴۰)' : ''));
+        }
+        const keywords = autoWatchChips.concat(nicheTrendChips)
+          .concat(growthChips)
           .concat(timChips)
           .concat(patternChips).concat(
           (((raw.PACK && raw.PACK.keywords) || [])

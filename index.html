@@ -1646,7 +1646,20 @@
               ? ' (' + fa(raw.AUTO_WATCHLIST.waiting_count) +
                 ' کانال دیگه در صف سقف ۴۰)' : ''));
         }
-        const keywords = autoWatchChips.concat(nicheTrendChips)
+        // «قلاب تامبنیل» (2026-12-19): thumbnail-hook tags inferred
+        // from title wording over the gated tier pool (>=2
+        // independent channels each), Tools-tab chips only.
+        const thumbHookChips = (((raw.THUMB_HOOKS &&
+          raw.THUMB_HOOKS.hooks) || [])
+          .filter((x) => x && x.label_fa && x.channel_count >= 2)
+          .slice(0, 6)
+          .map((x) => '🖼️ قلاب تامبنیل: ' + esc(x.label_fa) + ' — ' +
+            fa(x.channel_count) + ' کانال • ' + fa(x.video_count) +
+            ' ویدیو' + (x.median_views
+              ? ' • میانه ' + fmtCompact(x.median_views) + ' بازدید' : '') +
+            (x.ai_count ? ' • ' + fa(x.ai_count) + ' AI' : '')));
+        const keywords = thumbHookChips.concat(autoWatchChips)
+          .concat(nicheTrendChips)
           .concat(growthChips)
           .concat(timChips)
           .concat(patternChips).concat(
